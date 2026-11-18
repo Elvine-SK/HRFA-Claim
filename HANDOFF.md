@@ -43,6 +43,32 @@ RUN_DB_TESTS=1 pnpm test             # 306 tests; the test DBs are built on :330
 local HRM copy. `/auth/sign-in?local=1` is the platform sign-in for the bootstrap administrator
 (`pnpm --filter ./apps/api platform admin:create`).
 
+Local dev set-up (2026-11-18): `apps/api/.env` points at `localhost:3308` (`hr_fam_dev`, HRM copy
+`hr_fam_src_hrm`); the previous remote-HRM file is kept as `apps/api/.env.remote-hrm.bak` (git-ignored). Redeemed
+codes are remembered in the app database, so after the first use `valid-*` codes fail and the browser lands on the
+real HRM login page (`HRM_LOGIN_URL`). Add a fresh code and an HRM session row for the person (the logout sync ends
+sessions without one every minute):
+
+```sh
+H="docker exec -i hr-fam-mariadb-1 mariadb -uroot -proot_dev hr_fam_src_hrm"
+$H -e "INSERT INTO tb_app_handoff (code_hash,eid,created_at,expires_at) VALUES (SHA2('dev-10030-1',256),'10030',NOW(),'2099-01-01')"
+$H -e "INSERT INTO tb_current_login (eid,session_token,start_time,last_act) VALUES ('10030','dev-session-10030',NOW(),NOW())"
+# then open http://localhost:3335/api/v1/auth/hrm?code=dev-10030-1
+```
+
+Dev users with roles in `hr_fam_dev`: `10030` (super_admin, hr_officer), `10032` hr_section_head, `10033`
+hr_department_head, `10034` management, `10070` finance_officer, `10071` finance_section_head (all head office).
+Codes `dev1118-<eid>-1..3` were added for them on 2026-11-18 (`-1` of 10030 is used).
+
+Browser check of 2026-11-18 (10030, en and lo, after platform 1.3.0): dashboard and widgets, `/me`, agreements list,
+detail and new form 3, payment detail with bills, settlements list, `/master` and its rates and posting entries,
+Administration → Workflows (three "Shipped with the app", live, default), the new menu map, and the agreement PDF
+all render with no console errors; en/lo locale keys match in all 20 files. The sidebar shows the branch card and
+`MyProfileCard` together without overlap. Small findings: the first load after starting `dev:web` shows a blank page
+until a reload (dev compile); in the PDF members table a long Lao position (`ຫົວໜ້າພະແນກ`) wraps before its last
+letter in the narrow column; the English greeting uses the Lao first name. Not clicked through yet: a whole
+agreement → approval → payment → export → settlement → clearing run on screen.
+
 ## What plan 1 built
 
 - `apps/api/src/sources/hrm.ts`: hand-written types of the HRM tables read (upper-case columns as camelCase;
