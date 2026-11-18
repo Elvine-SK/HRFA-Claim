@@ -15,3 +15,7 @@ docs-and-facts-of-project.zip
 .superpowers/
 
 /build/
+
+# Local copies of .env files (they hold passwords)
+*.env.bak
+.env.*.bak
