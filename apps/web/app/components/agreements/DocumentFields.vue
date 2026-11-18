@@ -6,6 +6,9 @@ const props = defineProps<{
 }>()
 const { t } = useI18n()
 const form = props.draft.state
+// A new Doc.no starts on the user's HRM branch and the document's year.
+const me = useApiItem<{ branchCode: string }>('hrm-me', '/hrm/me', { staleTime: 5 * 60_000, retry: false })
+const docYear = computed(() => form.docDate?.slice(0, 4) || null)
 </script>
 
 <template>
@@ -17,7 +20,7 @@ const form = props.draft.state
       :hint="t('agreements.form.docNoHint')"
       required
     >
-      <UInput v-model="form.docNo" class="w-full" placeholder="0001.BCEL.888010.2026" />
+      <AgreementsDocNoInput v-model="form.docNo" :default-branch="me.data.value?.branchCode" :default-year="docYear" />
     </UFormField>
     <UFormField name="docDate" :label="t('agreements.field.docDate')" :error="errors.docDate" required>
       <AppDateInput v-model="form.docDate" />

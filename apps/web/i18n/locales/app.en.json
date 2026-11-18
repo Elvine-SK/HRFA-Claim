@@ -259,7 +259,7 @@
     "form": {
       "saveDraft": "Save draft",
       "saved": "Saved as {ref}",
-      "docNoHint": "As on the paper: NNNN.BCEL.888010.YYYY, ທຄຕລ or / also work",
+      "docNoHint": "Number, branch and year as on the paper; pasting a whole Doc.no fills every part",
       "oneCountry": "One country per agreement: a trip to two countries is two agreements",
       "otherRoute": "Other (type the route)",
       "notFound": "Not a selectable HRM employee",
@@ -317,7 +317,15 @@
         "label": "Review",
         "caption": "Check, then save the draft"
       },
-      "next": "Saving keeps the agreement as a draft with its REF. On the agreement page, attach the signed copy, then submit it for approval."
+      "next": "Saving keeps the agreement as a draft with its REF. On the agreement page, attach the signed copy, then submit it for approval.",
+      "docNoSeq": "Number: 1–4 digits, not 0",
+      "docNoBranch": "Branch: 6 digits",
+      "docNoYear": "Year: 4 digits"
+    },
+    "docNo": {
+      "seq": "Doc.no number",
+      "branch": "Doc.no branch",
+      "year": "Doc.no year"
     }
   },
   "payments": {

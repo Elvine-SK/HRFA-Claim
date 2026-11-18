@@ -26,7 +26,16 @@ const PLACES: Record<FormType, string[]> = {
 }
 const schema = computed(() =>
   z.object({
-    docNo: required(),
+    // DocNoInput gives `NNNN.BCEL.BBBBBB.YYYY`; the message names the part that is wrong.
+    docNo: required().superRefine((value, ctx) => {
+      const [seq = '', , branch = '', year = ''] = value.split('.')
+      const bad = [
+        !/^\d{4}$/.test(seq) || seq === '0000' ? t('agreements.wizard.docNoSeq') : null,
+        !/^\d{6}$/.test(branch) ? t('agreements.wizard.docNoBranch') : null,
+        !/^\d{4}$/.test(year) ? t('agreements.wizard.docNoYear') : null,
+      ].filter((m) => m !== null)
+      if (bad.length) ctx.addIssue({ code: 'custom', message: bad.join(' · ') })
+    }),
     docDate: required(),
     subject: required().max(500),
     title: required().max(500),
