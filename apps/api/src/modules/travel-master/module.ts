@@ -43,6 +43,22 @@ export const travelMasterModule = defineModule({
       icon: 'i-lucide-database',
       group: 'admin',
       permission: 'travel_master.manage',
+      // One child per page, in the order of the /master cards; `/master` itself stays the parent's page.
+      children: [
+        { key: 'master-rank-map', label: 'master.rankMap.title', to: '/master/rank-map', icon: 'i-lucide-git-compare-arrows' },
+        { key: 'master-countries', label: 'master.countries.title', to: '/master/countries', icon: 'i-lucide-globe' },
+        { key: 'master-border-routes', label: 'master.borderRoutes.title', to: '/master/border-routes', icon: 'i-lucide-signpost' },
+        { key: 'master-rates', label: 'master.rates.title', to: '/master/rates', icon: 'i-lucide-banknote' },
+        { key: 'master-flat-rates', label: 'master.flatRates.title', to: '/master/flat-rates', icon: 'i-lucide-fuel' },
+        { key: 'master-advance-bands', label: 'master.advanceBands.title', to: '/master/advance-bands', icon: 'i-lucide-wallet' },
+        { key: 'master-gl-accounts', label: 'master.glAccounts.title', to: '/master/gl-accounts', icon: 'i-lucide-book-open' },
+        {
+          key: 'master-posting-entries',
+          label: 'master.postingEntries.title',
+          to: '/master/posting-entries',
+          icon: 'i-lucide-arrow-left-right',
+        },
+      ].map((item) => ({ ...item, permission: 'travel_master.manage' })),
     },
   ],
   auditActions: ['travel_master.set_published', 'travel_master.set_deleted'],

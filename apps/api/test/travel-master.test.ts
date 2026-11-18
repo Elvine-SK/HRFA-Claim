@@ -312,6 +312,25 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes', () => {
     expect((await someone.get(url('/post-types'))).status).toBe(403)
   })
 
+  it('lists every master data page under its menu item, each behind travel_master.manage', async () => {
+    const res = await someone.get(`${API}/platform/manifest`)
+    expect(res.status).toBe(200)
+    const nav: any[] = (res.body.data ?? res.body).nav
+    const master = nav.find((i) => i.id === 'master')
+    expect(master).toMatchObject({ to: '/master', group: 'admin', permission: 'travel_master.manage' })
+    expect(master.children.map((c: any) => c.to)).toEqual([
+      '/master/rank-map',
+      '/master/countries',
+      '/master/border-routes',
+      '/master/rates',
+      '/master/flat-rates',
+      '/master/advance-bands',
+      '/master/gl-accounts',
+      '/master/posting-entries',
+    ])
+    expect(master.children.every((c: any) => c.permission === 'travel_master.manage')).toBe(true)
+  })
+
   it('maps, remaps and unmaps a PostType', async () => {
     expect((await manager.put(url('/rank-map/9'), { rankCode: 'P9' })).status).toBe(200)
     const remapped = await manager.put(url('/rank-map/9'), { rankCode: 'P8' })
