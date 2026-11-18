@@ -1,8 +1,28 @@
 # Install on the testing app server
 
-Testing hosts: the **app server** (Node.js, PM2, reverse proxy) is still to be named; the **database server**
-`10.0.7.110` holds the HRM database `bcel_hrm_v3` (production HRM: `10.0.2.116`). Nothing of the app is installed
-on `10.0.7.110` except, if agreed, its own database `hr_fam`.
+Testing hosts:
+
+- **Database server `10.0.7.110`** (test DB server): the HRM database `bcel_hrm_v3` and the app's own database
+  `hr_fam`. Production HRM is `10.0.2.116`.
+- **App server**: a VM the infrastructure team provides with its OS user (spec below). The developers install and
+  run the rest on it: Node.js, PM2, the reverse proxy and the bundle.
+
+## VM to request from infrastructure
+
+| Item            | Request                                                                                              |
+| --------------- | ---------------------------------------------------------------------------------------------------- |
+| OS              | Linux x64 (Ubuntu 24.04 LTS or RHEL 9); the bundle's native packages are built for Linux x64         |
+| CPU, memory     | 2 vCPU, 4 GB RAM (three Node processes: `api`, `worker`, `web`)                                      |
+| Disk            | 40 GB system and app, plus a data disk or NAS mount for uploads (`FILES_DIR`; signed copies and receipts, PDFs up to 50 MB each), 50 GB to start |
+| OS user         | One user for the app (e.g. `hrfam`) owning `/opt/hr-fam`; `sudo` to install Node.js, PM2 and nginx, and to set up the PM2 start-up service |
+| Network out     | `10.0.7.110:3306` (both databases); the internet or an internal mirror for Node.js, npm and nginx packages, if allowed |
+| Network in      | 80/443 from staff browsers; SSH from the developers                                                  |
+| Name            | A host name for the app, with a TLS certificate if HTTPS is used (the app name is still open: ຂ9)    |
+| Time zone       | `Asia/Vientiane` (UTC+07:00), clock synchronised (NTP)                                               |
+
+On `10.0.7.110` the DBA creates the `hr_fam` database and its user (below), allows them from the app server's
+address, and gives the HRM read-only user (ຂ7). Check the MariaDB version there first: the collation
+`utf8mb4_uca1400_ai_ci` needs MariaDB 10.10 or newer; on an older server use `utf8mb4_unicode_ci`.
 
 The bundle `hr-fam-<sha>.tar.gz` holds everything the app runs: the API sources with their production
 `node_modules` (platform packages included, no links), the built web (`apps/web/.output`),
@@ -20,13 +40,13 @@ built that way is for inspection only and must not be installed.
 
 - Node.js 22.12 or newer (`node -v`).
 - PM2: `npm install -g pm2` (or copy the package in if the server cannot reach npm).
-- MariaDB 11.4 (on the database server `10.0.7.110` or another, to be agreed) with an empty app database and a user
-  that owns it (all privileges on that database only), reachable from the app server:
+- On the database server `10.0.7.110`: an empty app database and a user that owns it (all privileges on that
+  database only), allowed from the app server's address:
 
   ```sql
   CREATE DATABASE hr_fam CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
-  CREATE USER 'hr_fam'@'%' IDENTIFIED BY '<password>';
-  GRANT ALL PRIVILEGES ON hr_fam.* TO 'hr_fam'@'%';
+  CREATE USER 'hr_fam'@'<app server address>' IDENTIFIED BY '<password>';
+  GRANT ALL PRIVILEGES ON hr_fam.* TO 'hr_fam'@'<app server address>';
   ```
 
 - The HRM read-only user (spec item ຂ7): a user with `SELECT` only on the HRM database `bcel_hrm_v3`, reachable

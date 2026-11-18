@@ -98,7 +98,7 @@ Reviews: a security review of the sign-in (0 Critical, 5 Important, all fixed) a
   `apps/web/hrm-login-url.txt`), copies the API with real production `node_modules` (no links, `tsx` added) and writes
   `build/hr-fam-<sha>.tar.gz`. Build it on the server's OS (Linux x64): argon2 and esbuild are native; `bundle.sh` refuses elsewhere unless
   `--allow-non-linux` (inspection only).
-  Install steps for the testing app server (to be named; `10.0.7.110` is the database server): [`docs/deploy-testing.md`](docs/deploy-testing.md).
+  Install steps for the testing app server (a VM from infrastructure; databases on `10.0.7.110`): [`docs/deploy-testing.md`](docs/deploy-testing.md).
 
 ## What plan 3 built
 
@@ -434,8 +434,10 @@ Carried from plan 4 (still open unless struck):
   Caucasus countries (AM, AZ, GE) seeded in zone group OA2. The visual browser checks of the `/master` pages
   are still to do.
 - Plan 5 working answers (above) to confirm with Finance: questions 5 and 8. The full list, with the build step each blocks, is spec v3 §17–18.
-- Deployment: PM2 bundle built (see above); not yet installed. Needs the testing app server named (`10.0.7.110` is
-  the database server with HRM), where the app database lives, and a Linux x64 machine to build the bundle on.
+- Deployment: PM2 bundle built (see above); not yet installed. Infrastructure provides the app VM and its OS user,
+  the developers install the rest (VM spec in `docs/deploy-testing.md`). The databases `hr_fam` and HRM are on the
+  test DB server `10.0.7.110`. Waiting on: the VM request, the `hr_fam` database and user, the HRM read-only user
+  (ຂ7), the MariaDB version on `10.0.7.110`. The bundle is then built on the VM itself (Linux x64).
 - Fixed 2026-11-18: the settlement tests went stale once the fixed fixture trip (2026-11-02 to 2026-11-05, due
   2026-11-12) became late. `settlements.test.ts` and `settlements-approval.test.ts` now default to a trip that ended
   yesterday (`todayHrm()` − 4 to − 1); the overdue test reads one page of 100. Other files still use the fixed
