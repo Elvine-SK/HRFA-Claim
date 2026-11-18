@@ -4,7 +4,7 @@ import type { ShippedBrand } from '@elvine-sk/platform-nuxt/utils'
 // `logo: '/brand/logo.png'`; one left out shows a letter tile. Names and the slogan are `brand.*` in
 // `i18n/locales/app.<locale>.json`. An admin can change all of it on Administration → Brand (capability `brand`).
 export default {
-  name: 'HR-FAM',
+  name: 'HRFA-Claim',
   logo: undefined,
   logoDark: undefined,
   mark: undefined,

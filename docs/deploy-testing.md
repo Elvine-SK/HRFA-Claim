@@ -86,7 +86,7 @@ Every variable of `.env.example`; set the ones marked here.
 | `TRUSTED_PROXIES` | The address of the reverse proxy (comma-separated for several) |
 | `AUTH_SESSION_IDLE_MINUTES` | `240` |
 | `MAIL_TRANSPORT` | `console` until mail is decided; then see `docs/platform/` |
-| `MAIL_FROM` | `HR-FAM <no-reply@...>` |
+| `MAIL_FROM` | `HRFA-Claim <no-reply@...>` |
 | `BODY_LIMIT_KB` | `52224` (the proxy's `client_max_body_size` must be at least 51m) |
 | `FILES_MAX_BYTES` | `52428800` (50 MB, the largest signed agreement, spec §13) |
 | `FILES_STORAGE` | `local` on one server |

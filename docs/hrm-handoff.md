@@ -1,7 +1,7 @@
-# HRM → HR-FAM sign-in handoff
+# HRM → HRFA-Claim sign-in handoff
 
-For the HRM team. HR-FAM opens as a tile in the HRM portal. Users must not sign in twice, so HRM hands the signed-in
-employee over to HR-FAM with a one-time code (decision ຂ5, option 1). HR-FAM only reads HRM; it never writes to
+For the HRM team. HRFA-Claim opens as a tile in the HRM portal. Users must not sign in twice, so HRM hands the signed-in
+employee over to HRFA-Claim with a one-time code (decision ຂ5, option 1). HRFA-Claim only reads HRM; it never writes to
 `bcel_hrm_v3`.
 
 ## What HRM adds
@@ -11,14 +11,14 @@ employee over to HR-FAM with a one-time code (decision ຂ5, option 1). HR-FAM o
 2. A small script behind the tile, for example `/hrfam/open`, that runs for a signed-in HRM user:
    - creates 32 random bytes and hex-encodes them: that string is the code;
    - inserts `sha256(code)` as lower-case hex, the user's EID, `NOW()` and `NOW() + INTERVAL 60 SECOND`;
-   - redirects the browser (`302`) to `<HR-FAM URL>/api/v1/auth/hrm?code=<code>`.
+   - redirects the browser (`302`) to `<HRFA-Claim URL>/api/v1/auth/hrm?code=<code>`.
 3. A daily clean-up: `DELETE FROM tb_app_handoff WHERE expires_at < NOW() - INTERVAL 1 DAY`.
 4. A `tb_module` row for the tile, `md_url` pointing at the script in step 2.
 
-HR-FAM can be set to accept a handoff only when the browser's `Referer` is an HRM page (`HRM_ORIGIN`). Browsers
+HRFA-Claim can be set to accept a handoff only when the browser's `Referer` is an HRM page (`HRM_ORIGIN`). Browsers
 send it by default; do not set `Referrer-Policy: no-referrer` on the portal pages or the script.
 
-Only the hash is stored, so the table never holds a usable code. HR-FAM records every code it accepts and refuses
+Only the hash is stored, so the table never holds a usable code. HRFA-Claim records every code it accepts and refuses
 the same code a second time, so HRM does not need to mark codes used.
 
 ### Example: HRM legacy API (Node.js, Express, `mysql2`)
@@ -93,7 +93,7 @@ if (res.ok) window.location.assign((await res.json()).url)
 
 Notes for Express:
 
-- `helmet()` sets `Referrer-Policy: no-referrer` by default, which removes the `Referer` HR-FAM checks when
+- `helmet()` sets `Referrer-Policy: no-referrer` by default, which removes the `Referer` HRFA-Claim checks when
   `HRM_ORIGIN` is set. Use `helmet({ referrerPolicy: { policy: 'strict-origin-when-cross-origin' } })`, at least on
   the portal pages and these routes.
 - `HRM_ORIGIN` is the origin of the page the browser leaves: the portal page in the bearer-token variant, and
@@ -102,9 +102,9 @@ Notes for Express:
   `try`/`catch`.
 - Do not log the code or the redirect URL.
 
-`expires_at` is written by the database in HRM's local time (`+07:00`); HR-FAM reads HRM's dates in that zone.
+`expires_at` is written by the database in HRM's local time (`+07:00`); HRFA-Claim reads HRM's dates in that zone.
 
-## Database user for HR-FAM
+## Database user for HRFA-Claim
 
 One user per environment (testing `10.0.7.110`, production `10.0.2.116`) with `SELECT` only (decided 2026-10-20),
 on these tables:
@@ -119,30 +119,30 @@ GRANT SELECT ON bcel_hrm_v3.hrm_employee TO 'hrfam_reader'@'<app server>';
 -- … one GRANT SELECT per table above
 ```
 
-No `INSERT`, `UPDATE`, `DELETE`, `EXECUTE` or schema rights: HR-FAM's own checks report any write right as an error.
+No `INSERT`, `UPDATE`, `DELETE`, `EXECUTE` or schema rights: HRFA-Claim's own checks report any write right as an error.
 
 ## Logout
 
-HR-FAM checks `tb_current_login` every minute and ends the HR-FAM session of anyone who no longer has a row there,
-so logging out of HRM, or HRM's 4-hour idle timeout, also signs the user out of HR-FAM. The same check ends the
+HRFA-Claim checks `tb_current_login` every minute and ends the HRFA-Claim session of anyone who no longer has a row there,
+so logging out of HRM, or HRM's 4-hour idle timeout, also signs the user out of HRFA-Claim. The same check ends the
 session of an employee who is deleted, unapproved, not working or moved to a subsidiary in HRM. If more than half of
-the signed-in users (10 or more) look logged out at once, HR-FAM signs nobody out and reports the job as failed:
+the signed-in users (10 or more) look logged out at once, HRFA-Claim signs nobody out and reports the job as failed:
 clearing `tb_current_login` (for example during maintenance) must not end everyone's session.
 
 ## What the user sees when something fails
 
-HR-FAM sends the browser back to the HRM login page with `?error=<code>`:
+HRFA-Claim sends the browser back to the HRM login page with `?error=<code>`:
 
 | Code                      | Meaning                                                                  |
 | ------------------------- | ------------------------------------------------------------------------ |
 | `auth_hrm.code_invalid`   | No code, an unknown code, or one older than 60 seconds                   |
 | `auth_hrm.code_used`      | The code was already used (a refresh or a second tab)                    |
 | `auth_hrm.not_selectable` | The employee is deleted, not approved, not working, or of a subsidiary   |
-| `auth_hrm.account_inactive` | The employee's HR-FAM account was disabled by an HR-FAM administrator  |
-| `auth_hrm.unavailable`    | HR-FAM could not reach HRM's database                                    |
+| `auth_hrm.account_inactive` | The employee's HRFA-Claim account was disabled by an HRFA-Claim administrator  |
+| `auth_hrm.unavailable`    | HRFA-Claim could not reach HRM's database                                    |
 | `auth_hrm.rate_limited`   | Too many attempts from one address                                       |
 | `auth_hrm.bad_origin`     | `HRM_ORIGIN` is set and the request did not come from an HRM page        |
-| `auth_hrm.failed`         | Anything else; HR-FAM's log has the details                              |
+| `auth_hrm.failed`         | Anything else; HRFA-Claim's log has the details                              |
 
 HRM may show a message for these, or ignore the parameter.
 

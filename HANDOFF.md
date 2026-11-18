@@ -1,6 +1,7 @@
-# Handoff — hr-fam (2026-11-16)
+# Handoff — hr-fam (2026-11-18)
 
-Travel payment app for BCEL on nelvine-platform. Working name "HR-FAM" until the business names it (ຂ9).
+Travel payment app for BCEL on nelvine-platform. Working name "HRFA-Claim" (given 2026-11-18, not official yet; ຂ9).
+Code, package and database names stay `hr-fam` / `hr_fam`.
 **Plans 1–6 are built** (local git only): plan 1 the app scaffold, the HRM read layer and sign-in from HRM;
 plan 2 the master data and the PM2 bundle; plan 3 the agreements (forms 1–4, REF, Doc.no, approval, cancel);
 plan 4 the payments (calculation, checking table, approval, posting batch and upload file); plan 5 the advance
@@ -426,7 +427,7 @@ Carried from plan 4 (still open unless struck):
 
 ## Blockers and open items
 
-- App name and URLs (ຂ9); the working name `hr-fam` is used until then.
+- App name (ຂ9): "HRFA-Claim" for now (2026-11-18), not official; URLs still open. Code names stay `hr-fam`.
 - Testing database user (ຂ7) and the HRM team adding `tb_app_handoff` and the redirect (ຂ5, kit in
   `docs/hrm-handoff.md`). Only the real sign-in from HRM waits on this.
 - Open items in the plan 2 seed: spec v3 §17 business question 2 (the unclear Europe-group-1 word; Italy and

@@ -1,6 +1,6 @@
 # Building on the Nelvine platform
 
-These guides describe how HR-FAM is meant to be built on the platform (1.3.0). They are
+These guides describe how HRFA-Claim is meant to be built on the platform (1.3.0). They are
 recommendations, not rules the build enforces: following them keeps your code secure by default, consistent
 with the platform's own screens, and easy to upgrade. Where the platform does enforce something (a list that
 skips its scope doesn't compile, an undeclared event throws outside production), the guide says so.

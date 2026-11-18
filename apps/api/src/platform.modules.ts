@@ -13,7 +13,7 @@ import { views } from '@elvine-sk/platform-views'
 import { platformOptions } from './platform.options.ts'
 
 export const APP_NAME = 'hr-fam'
-export const APP_TITLE = 'HR-FAM'
+export const APP_TITLE = 'HRFA-Claim'
 
 /** Config schemas of the platform modules, merged into `loadConfig`. */
 export const platformConfigSchema = {

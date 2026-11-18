@@ -1,4 +1,4 @@
-# HR-FAM
+# HRFA-Claim
 
 Enterprise app on the Nelvine platform: a Hono + Kysely/MariaDB API in `apps/api` and a Nuxt UI web app in
 `apps/web`. This file is yours: `nelv` wrote it once and never changes it. Keep your team's conventions here.
