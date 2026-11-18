@@ -44,11 +44,19 @@ RUN_DB_TESTS=1 pnpm test             # 306 tests; the test DBs are built on :330
 local HRM copy. `/auth/sign-in?local=1` is the platform sign-in for the bootstrap administrator
 (`pnpm --filter ./apps/api platform admin:create`).
 
-Local dev set-up (2026-11-18): `apps/api/.env` points at `localhost:3308` (`hr_fam_dev`, HRM copy
-`hr_fam_src_hrm`); the previous remote-HRM file is kept as `apps/api/.env.remote-hrm.bak` (git-ignored). Redeemed
-codes are remembered in the app database, so after the first use `valid-*` codes fail and the browser lands on the
-real HRM login page (`HRM_LOGIN_URL`). Add a fresh code and an HRM session row for the person (the logout sync ends
-sessions without one every minute):
+**Dev database (from 2026-11-18, user's choice): the test DB server `10.0.7.110`.** `apps/api/.env` points the app
+at `hr_fam` there (created 2026-11-18, MariaDB 12.1.2, all migrations run, the three workflows created; empty
+otherwise: no users, agreements or payments yet) and HRM at the test `bcel_hrm_v3` (read only by the app; it
+already has `tb_app_handoff` and `tb_current_login`). Work and test only in `hr_fam`; never write to the HRM
+databases. The user starts the API and web themselves and reads the data with DBeaver. Earlier `.env` files are kept
+git-ignored as `apps/api/.env.remote-hrm.bak` (remote HRM, local app DB on :3306) and `apps/api/.env.local-3308.bak`
+(docker on :3308). The docker MariaDB is stopped; `RUN_DB_TESTS=1 pnpm test` still builds its test databases on
+:3308 (`TEST_DATABASE_URL`), so start docker only for a test run, never point the tests at `10.0.7.110`.
+
+Old local set-up (docker on :3308, kept for reference): redeemed codes are remembered in the app database, so after
+the first use `valid-*` codes fail and the browser lands on the real HRM login page (`HRM_LOGIN_URL`). Add a fresh
+code and an HRM session row for the person in the local HRM copy (the logout sync ends sessions without one every
+minute):
 
 ```sh
 H="docker exec -i hr-fam-mariadb-1 mariadb -uroot -proot_dev hr_fam_src_hrm"
@@ -57,7 +65,7 @@ $H -e "INSERT INTO tb_current_login (eid,session_token,start_time,last_act) VALU
 # then open http://localhost:3335/api/v1/auth/hrm?code=dev-10030-1
 ```
 
-Dev users with roles in `hr_fam_dev`: `10030` (super_admin, hr_officer), `10032` hr_section_head, `10033`
+Dev users with roles in the old local `hr_fam_dev`: `10030` (super_admin, hr_officer), `10032` hr_section_head, `10033`
 hr_department_head, `10034` management, `10070` finance_officer, `10071` finance_section_head (all head office).
 Codes `dev1118-<eid>-1..3` were added for them on 2026-11-18 (`-1` of 10030 is used).
 
@@ -428,8 +436,8 @@ Carried from plan 4 (still open unless struck):
 ## Blockers and open items
 
 - App name (ຂ9): "HRFA-Claim" for now (2026-11-18), not official; URLs still open. Code names stay `hr-fam`.
-- Testing database user (ຂ7) and the HRM team adding `tb_app_handoff` and the redirect (ຂ5, kit in
-  `docs/hrm-handoff.md`). Only the real sign-in from HRM waits on this.
+- Testing database user (ຂ7) and the HRM redirect (ຂ5, kit in `docs/hrm-handoff.md`). `tb_app_handoff` is already
+  in the test `bcel_hrm_v3` (seen 2026-11-18); the app reads HRM with `root` until the read-only user exists.
 - Open items in the plan 2 seed: spec v3 §17 business question 2 (the unclear Europe-group-1 word; Italy and
   Brazil depend on it), the `PostType` → `P1`–`P9` map (ຂ1), the Lao spelling of AE to confirm, and the
   Caucasus countries (AM, AZ, GE) seeded in zone group OA2. The visual browser checks of the `/master` pages
