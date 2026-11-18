@@ -648,5 +648,10 @@
       "finance_section_head": "Finance section head",
       "finance_department_head": "Finance department head"
     }
+  },
+  "brand": {
+    "name": "HRFA-Claim",
+    "shortName": "HRFA",
+    "slogan": "Travel agreements, payments and settlements"
   }
 }

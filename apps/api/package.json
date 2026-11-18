@@ -17,6 +17,7 @@
     "@elvine-sk/platform-audit": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/audit",
     "@elvine-sk/platform-auth": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/auth",
     "@elvine-sk/platform-authorization": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/authorization",
+    "@elvine-sk/platform-brand": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/brand",
     "@elvine-sk/platform-core": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/core",
     "@elvine-sk/platform-dashboard": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/dashboard",
     "@elvine-sk/platform-db": "link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/db",

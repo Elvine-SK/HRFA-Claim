@@ -6266,6 +6266,182 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/brand": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The app brand an admin set (public: the sign-in page uses it) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Brand */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BrandView"];
+                        };
+                    };
+                };
+            };
+        };
+        /** Replace the app brand (brand.manage); a replaced or dropped upload is deleted */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BrandSetting"];
+                };
+            };
+            responses: {
+                /** @description Saved */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["BrandView"];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/images/{slot}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The image uploaded for a slot (public); 404 when there is none */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slot: "logo" | "logoDark" | "mark" | "favicon";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Image */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "image/*": string;
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/brand/manifest.webmanifest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Web app manifest for installing the app (public) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Manifest */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/manifest+json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/approval/inbox": {
         parameters: {
             query?: never;
@@ -13767,6 +13943,61 @@ export interface components {
         FileLimits: {
             maxBytes: number;
             accept: string[];
+        };
+        BrandView: {
+            text: {
+                name?: components["schemas"]["BrandText"];
+                shortName?: components["schemas"]["BrandText"];
+                slogan?: components["schemas"]["BrandText"];
+                signInTitle?: components["schemas"]["BrandText"];
+                signInText?: components["schemas"]["BrandText"];
+                feature1?: components["schemas"]["BrandText"];
+                feature2?: components["schemas"]["BrandText"];
+                feature3?: components["schemas"]["BrandText"];
+            };
+            titlePattern: string | null;
+            images: {
+                logo: components["schemas"]["BrandImageView"];
+                logoDark: components["schemas"]["BrandImageView"];
+                mark: components["schemas"]["BrandImageView"];
+                favicon: components["schemas"]["BrandImageView"];
+            };
+        };
+        BrandText: {
+            en?: string;
+            lo?: string;
+        };
+        BrandImageView: {
+            /** @enum {string} */
+            use: "shipped" | "uploaded";
+            url: string | null;
+            filename: string | null;
+            fileId: string | null;
+        };
+        BrandSetting: {
+            text: {
+                name?: components["schemas"]["BrandText"];
+                shortName?: components["schemas"]["BrandText"];
+                slogan?: components["schemas"]["BrandText"];
+                signInTitle?: components["schemas"]["BrandText"];
+                signInText?: components["schemas"]["BrandText"];
+                feature1?: components["schemas"]["BrandText"];
+                feature2?: components["schemas"]["BrandText"];
+                feature3?: components["schemas"]["BrandText"];
+            };
+            titlePattern?: string;
+            images: {
+                logo?: components["schemas"]["BrandImageRef"];
+                logoDark?: components["schemas"]["BrandImageRef"];
+                mark?: components["schemas"]["BrandImageRef"];
+                favicon?: components["schemas"]["BrandImageRef"];
+            };
+        };
+        BrandImageRef: {
+            /** Format: uuid */
+            fileId: string;
+            /** @enum {string} */
+            use: "shipped" | "uploaded";
         };
         ApprovalInboxItem: {
             /** Format: uuid */

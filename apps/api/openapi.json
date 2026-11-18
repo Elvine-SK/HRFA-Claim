@@ -2202,6 +2202,207 @@
           "accept"
         ]
       },
+      "BrandView": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "shortName": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "slogan": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "signInTitle": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "signInText": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "feature1": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "feature2": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "feature3": {
+                "$ref": "#/components/schemas/BrandText"
+              }
+            }
+          },
+          "titlePattern": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "images": {
+            "type": "object",
+            "properties": {
+              "logo": {
+                "$ref": "#/components/schemas/BrandImageView"
+              },
+              "logoDark": {
+                "$ref": "#/components/schemas/BrandImageView"
+              },
+              "mark": {
+                "$ref": "#/components/schemas/BrandImageView"
+              },
+              "favicon": {
+                "$ref": "#/components/schemas/BrandImageView"
+              }
+            },
+            "required": [
+              "logo",
+              "logoDark",
+              "mark",
+              "favicon"
+            ]
+          }
+        },
+        "required": [
+          "text",
+          "titlePattern",
+          "images"
+        ]
+      },
+      "BrandText": {
+        "type": "object",
+        "properties": {
+          "en": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "lo": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "BrandImageView": {
+        "type": "object",
+        "properties": {
+          "use": {
+            "type": "string",
+            "enum": [
+              "shipped",
+              "uploaded"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "filename": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fileId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "use",
+          "url",
+          "filename",
+          "fileId"
+        ]
+      },
+      "BrandSetting": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "shortName": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "slogan": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "signInTitle": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "signInText": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "feature1": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "feature2": {
+                "$ref": "#/components/schemas/BrandText"
+              },
+              "feature3": {
+                "$ref": "#/components/schemas/BrandText"
+              }
+            },
+            "additionalProperties": false
+          },
+          "titlePattern": {
+            "type": "string",
+            "maxLength": 120
+          },
+          "images": {
+            "type": "object",
+            "properties": {
+              "logo": {
+                "$ref": "#/components/schemas/BrandImageRef"
+              },
+              "logoDark": {
+                "$ref": "#/components/schemas/BrandImageRef"
+              },
+              "mark": {
+                "$ref": "#/components/schemas/BrandImageRef"
+              },
+              "favicon": {
+                "$ref": "#/components/schemas/BrandImageRef"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "text",
+          "images"
+        ],
+        "additionalProperties": false
+      },
+      "BrandImageRef": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "use": {
+            "type": "string",
+            "enum": [
+              "shipped",
+              "uploaded"
+            ]
+          }
+        },
+        "required": [
+          "fileId",
+          "use"
+        ],
+        "additionalProperties": false
+      },
       "ApprovalInboxItem": {
         "type": "object",
         "properties": {
@@ -14006,6 +14207,168 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/brand": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "The app brand an admin set (public: the sign-in page uses it)",
+        "responses": {
+          "200": {
+            "description": "Brand",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BrandView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Replace the app brand (brand.manage); a replaced or dropped upload is deleted",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BrandSetting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Saved",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BrandView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/brand/images/{slot}": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "The image uploaded for a slot (public); 404 when there is none",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "logo",
+                "logoDark",
+                "mark",
+                "favicon"
+              ]
+            },
+            "required": true,
+            "name": "slot",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Image",
+            "content": {
+              "image/*": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/brand/manifest.webmanifest": {
+      "get": {
+        "tags": [
+          "Brand"
+        ],
+        "summary": "Web app manifest for installing the app (public)",
+        "responses": {
+          "200": {
+            "description": "Manifest",
+            "content": {
+              "application/manifest+json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {}
                 }
               }
             }

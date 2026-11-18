@@ -648,5 +648,10 @@
       "finance_section_head": "ຫົວໜ້າຂະແໜງການເງິນ",
       "finance_department_head": "ຫົວໜ້າພະແນກການເງິນ"
     }
+  },
+  "brand": {
+    "name": "HRFA-Claim",
+    "shortName": "HRFA",
+    "slogan": "ສັນຍາເດີນທາງ, ການຈ່າຍເງິນເດີນທາງ ແລະ ການສະສາງ"
   }
 }

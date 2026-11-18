@@ -290,7 +290,10 @@ brought them to 1.3.0: 52 updated, 4 merged without conflict (`RecordStatus.vue`
 merge (it would mark every edited file as a conflict). `platform.modules.ts` was deleted and regenerated (it differed
 only by `approval(platformOptions.approval)`). The update added `@elvine-sk/platform-numbering`, `-org` and `-refdata`
 to `apps/web/package.json`; the capabilities themselves are not installed (`nelv add` when the app swaps to them),
-nor is `brand` (the app shows what it ships). The AGENTS.md exception for missing web template dependencies is no
+`brand` was added on 2026-11-18 (`nelv add brand`, no migration): Administration → Brand lets an admin change the
+name, short name, slogan, sign-in texts, logo, mark and favicon in en and lo; the app ships `brand.name`
+"HRFA-Claim", `brand.shortName` "HRFA" and a slogan in `app.<locale>.json` (the Lao slogan reuses the menu terms;
+have it checked). The AGENTS.md exception for missing web template dependencies is no
 longer needed from 1.3.0 on. Released since 1.1.0: 1.2.0 (2026-11-03/04) `platform-numbering`, `platform-refdata`, `platform-org` with `unitRole`/supervisor
 approvers and re-resolve, shipped workflows, `PlatformEntityDialog`; 1.3.0 (2026-11-07/09) `platform-brand`, side
 nav submenus, menu map, `PlatformFormWizard`, `useRecordSubmit`.

@@ -4,6 +4,7 @@ import { approval } from '@elvine-sk/platform-approval'
 import { audit } from '@elvine-sk/platform-audit'
 import { auth, authConfigSchema } from '@elvine-sk/platform-auth'
 import { authorization } from '@elvine-sk/platform-authorization'
+import { brand } from '@elvine-sk/platform-brand'
 import { dashboard } from '@elvine-sk/platform-dashboard'
 import { files, filesConfigSchema } from '@elvine-sk/platform-files'
 import { jobs, jobsConfigSchema } from '@elvine-sk/platform-jobs'
@@ -32,6 +33,7 @@ export interface PlatformOptions {
   jobs?: OptionsOf<typeof jobs>
   notifications?: OptionsOf<typeof notifications>
   files?: OptionsOf<typeof files>
+  brand?: OptionsOf<typeof brand>
   approval?: OptionsOf<typeof approval>
 }
 
@@ -46,6 +48,7 @@ export function platformModules() {
     views(),
     dashboard(),
     files(platformOptions.files),
+    brand({ name: APP_TITLE, ...platformOptions.brand }),
     approval(platformOptions.approval),
     transfer(),
   ]

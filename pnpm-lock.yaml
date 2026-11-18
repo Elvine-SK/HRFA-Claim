@@ -29,6 +29,9 @@ importers:
       '@elvine-sk/platform-authorization':
         specifier: link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/authorization
         version: link:../../../nelvine-platform/packages/authorization
+      '@elvine-sk/platform-brand':
+        specifier: link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/brand
+        version: link:../../../nelvine-platform/packages/brand
       '@elvine-sk/platform-core':
         specifier: link:C:/Users/Tom Soulivong/Desktop/Projects/nelvine-platform/packages/core
         version: link:../../../nelvine-platform/packages/core
