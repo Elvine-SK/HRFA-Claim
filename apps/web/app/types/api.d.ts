@@ -4122,6 +4122,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/authz/menu-access": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Which permission keys a role or a user passes for menu items, and which roles grant them */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MenuAccessQuery"];
+                };
+            };
+            responses: {
+                /** @description Menu access */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["MenuAccess"];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/authz/users/{id}/roles": {
         parameters: {
             query?: never;
@@ -7027,6 +7105,95 @@ export interface paths {
                     content: {
                         "application/json": {
                             data: components["schemas"]["ApprovalRequestDetail"];
+                        };
+                    };
+                };
+                /** @description Not authenticated */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Forbidden */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Conflict */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Validation failed */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/approval/requests/{id}/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Resolve the organisation approvers of a waiting request again, now */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Whether any assignment changed, and whether a step has nobody who can approve (with the reason) */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                changed: boolean;
+                                stuck: boolean;
+                                reason?: string;
+                            };
                         };
                     };
                 };
@@ -13343,6 +13510,26 @@ export interface components {
                 permissions: string[];
             };
         };
+        MenuAccess: {
+            allowed: {
+                [key: string]: boolean;
+            };
+            grantedBy: {
+                [key: string]: string[];
+            };
+            otherRoles: {
+                [key: string]: number;
+            };
+        };
+        MenuAccessQuery: {
+            /** Format: uuid */
+            userId?: string;
+            /** Format: uuid */
+            roleId?: string;
+            /** Format: uuid */
+            tenantId?: string;
+            permissions: string[];
+        };
         AccessExplanation: {
             allowed: boolean;
             steps: {
@@ -13643,7 +13830,7 @@ export interface components {
                         displayName: string;
                     };
                     /** @enum {string} */
-                    status: "pending" | "approved" | "rejected" | "returned" | "superseded";
+                    status: "pending" | "approved" | "rejected" | "returned" | "superseded" | "withdrawn";
                     /** Format: date-time */
                     decidedAt: string | null;
                     comment: string | null;
@@ -13652,6 +13839,8 @@ export interface components {
                         id: string;
                         displayName: string;
                     } | null;
+                    /** @enum {string} */
+                    origin: "resolved" | "delegated" | "reassigned" | "escalated";
                 }[];
             }[];
             events: {
@@ -13659,7 +13848,7 @@ export interface components {
                 id: string;
                 round: number;
                 /** @enum {string} */
-                type: "submitted" | "stage_started" | "step_skipped" | "step_completed" | "approved" | "rejected" | "returned" | "resubmitted" | "commented" | "cancelled" | "completed" | "delegated" | "escalated";
+                type: "submitted" | "stage_started" | "step_skipped" | "step_completed" | "approved" | "rejected" | "returned" | "resubmitted" | "commented" | "cancelled" | "completed" | "delegated" | "escalated" | "approvers_updated";
                 actor: {
                     /** Format: uuid */
                     id: string;
@@ -14590,11 +14779,13 @@ export interface components {
             nav: {
                 id: string;
                 label: string;
-                to: string;
+                to?: string;
                 icon?: string;
+                permission?: string;
+                children?: components["schemas"]["ManifestNavChild"][];
                 group: string;
                 order?: number;
-                permission?: string;
+                module: string;
             }[];
             approvables: {
                 type: string;
@@ -14618,6 +14809,14 @@ export interface components {
             };
         } & {
             [key: string]: unknown;
+        };
+        ManifestNavChild: {
+            id: string;
+            label: string;
+            to?: string;
+            icon?: string;
+            permission?: string;
+            children?: components["schemas"]["ManifestNavChild"][];
         };
     };
     responses: never;

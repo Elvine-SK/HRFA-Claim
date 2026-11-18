@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "HR-FAM API",
+    "title": "HRFA-Claim API",
     "version": "0.1.0"
   },
   "components": {
@@ -1108,6 +1108,67 @@
           "groups",
           "effective"
         ]
+      },
+      "MenuAccess": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "grantedBy": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "otherRoles": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          }
+        },
+        "required": [
+          "allowed",
+          "grantedBy",
+          "otherRoles"
+        ]
+      },
+      "MenuAccessQuery": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "roleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "permissions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "minItems": 1,
+            "maxItems": 500
+          }
+        },
+        "required": [
+          "permissions"
+        ],
+        "additionalProperties": false
       },
       "AccessExplanation": {
         "type": "object",
@@ -2356,7 +2417,8 @@
                               "approved",
                               "rejected",
                               "returned",
-                              "superseded"
+                              "superseded",
+                              "withdrawn"
                             ]
                           },
                           "decidedAt": {
@@ -2390,6 +2452,15 @@
                               "id",
                               "displayName"
                             ]
+                          },
+                          "origin": {
+                            "type": "string",
+                            "enum": [
+                              "resolved",
+                              "delegated",
+                              "reassigned",
+                              "escalated"
+                            ]
                           }
                         },
                         "required": [
@@ -2398,7 +2469,8 @@
                           "status",
                           "decidedAt",
                           "comment",
-                          "delegatedFrom"
+                          "delegatedFrom",
+                          "origin"
                         ]
                       }
                     }
@@ -2446,7 +2518,8 @@
                         "cancelled",
                         "completed",
                         "delegated",
-                        "escalated"
+                        "escalated",
+                        "approvers_updated"
                       ]
                     },
                     "actor": {
@@ -6460,21 +6533,30 @@
                 "icon": {
                   "type": "string"
                 },
+                "permission": {
+                  "type": "string"
+                },
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ManifestNavChild"
+                  }
+                },
                 "group": {
                   "type": "string"
                 },
                 "order": {
                   "type": "number"
                 },
-                "permission": {
+                "module": {
                   "type": "string"
                 }
               },
               "required": [
                 "id",
                 "label",
-                "to",
-                "group"
+                "group",
+                "module"
               ]
             }
           },
@@ -6558,6 +6640,36 @@
           "lists"
         ],
         "additionalProperties": {}
+      },
+      "ManifestNavChild": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ManifestNavChild"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "label"
+        ]
       }
     },
     "parameters": {}
@@ -11376,6 +11488,84 @@
         }
       }
     },
+    "/api/v1/authz/menu-access": {
+      "post": {
+        "tags": [
+          "Authorization"
+        ],
+        "summary": "Which permission keys a role or a user passes for menu items, and which roles grant them",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MenuAccessQuery"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Menu access",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MenuAccess"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/authz/users/{id}/roles": {
       "put": {
         "tags": [
@@ -14877,6 +15067,110 @@
                   "properties": {
                     "data": {
                       "$ref": "#/components/schemas/ApprovalRequestDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/approval/requests/{id}/recalculate": {
+      "post": {
+        "tags": [
+          "Approval admin"
+        ],
+        "summary": "Resolve the organisation approvers of a waiting request again, now",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Whether any assignment changed, and whether a step has nobody who can approve (with the reason)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "changed": {
+                          "type": "boolean"
+                        },
+                        "stuck": {
+                          "type": "boolean"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "changed",
+                        "stuck"
+                      ]
                     }
                   },
                   "required": [
