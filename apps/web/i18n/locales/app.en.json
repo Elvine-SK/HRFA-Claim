@@ -293,6 +293,31 @@
       "holder": "Advance holder",
       "role": "Role",
       "remove": "Remove member"
+    },
+    "wizard": {
+      "required": "Required",
+      "eid": "Five digits",
+      "oneLeader": "Choose exactly one team leader",
+      "document": {
+        "label": "Document",
+        "caption": "The paper the trip rests on",
+        "help": "Type the Doc.no as it is printed. It must not be on another live agreement."
+      },
+      "trip": {
+        "label": "Trip",
+        "caption": "Dates, route and who pays",
+        "help": "The members take these dates; you can change a member’s own dates on the next step."
+      },
+      "members": {
+        "label": "Members",
+        "caption": "Who travels, and their roles",
+        "help": "One team leader. With a group advance, one advance holder. Type the EID: the name comes from HRM."
+      },
+      "review": {
+        "label": "Review",
+        "caption": "Check, then save the draft"
+      },
+      "next": "Saving keeps the agreement as a draft with its REF. On the agreement page, attach the signed copy, then submit it for approval."
     }
   },
   "payments": {

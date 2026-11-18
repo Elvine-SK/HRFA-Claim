@@ -14,10 +14,11 @@ useHead({ title: () => t('agreements.new.title') })
 <template>
   <div>
     <PlatformPageHeader :title="t('agreements.new.title')" :subtitle="t(`agreements.formType.${formType}`)" />
-    <AgreementsAgreementForm :key="formType" :form-type="formType" @saved="(a) => router.push(`/agreements/${a.id}`)">
-      <template #actions>
-        <UButton color="neutral" variant="ghost" to="/agreements">{{ t('platform.actions.cancel') }}</UButton>
-      </template>
-    </AgreementsAgreementForm>
+    <AgreementsAgreementWizard
+      :key="formType"
+      :form-type="formType"
+      @saved="(a) => router.push(`/agreements/${a.id}`)"
+      @cancel="router.push('/agreements')"
+    />
   </div>
 </template>

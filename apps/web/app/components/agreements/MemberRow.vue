@@ -62,7 +62,7 @@ const positionItems = computed(() => [
 <template>
   <div class="member grid gap-3 rounded-md border border-[var(--ui-border)] p-3">
     <div class="flex flex-wrap items-end gap-3">
-      <UFormField :label="t('agreements.member.eid')" :error="err('eid')" required class="w-28">
+      <UFormField :name="`members.${index}.eid`" :label="t('agreements.member.eid')" :error="err('eid')" required class="w-28">
         <UInput v-model="member.eid" inputmode="numeric" maxlength="5" class="w-full" @blur="lookUp" />
       </UFormField>
       <p class="min-w-0 flex-1 truncate pb-2 text-sm text-[var(--ui-text-muted)]">{{ member.name ?? '' }}</p>
