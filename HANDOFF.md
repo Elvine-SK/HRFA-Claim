@@ -36,7 +36,7 @@ pnpm install && pnpm migrate
 pnpm dev:api                         # :3335
 pnpm dev:web                         # :3336
 tooling/deploy/bundle.sh --hrm-login-url <URL>   # build/hr-fam-<sha>.tar.gz for the testing server
-RUN_DB_TESTS=1 pnpm test             # 304 tests; the test DBs are built on :3308 by global-setup
+RUN_DB_TESTS=1 pnpm test             # 306 tests; the test DBs are built on :3308 by global-setup
 ```
 
 `http://localhost:3335/api/v1/auth/hrm?code=valid-10001` signs in as fixture employee `10001` once per load of the
@@ -409,8 +409,7 @@ Carried from plan 4 (still open unless struck):
   are still to do.
 - Plan 5 working answers (above) to confirm with Finance: questions 5 and 8. The full list, with the build step each blocks, is spec v3 §17–18.
 - Deployment: PM2 bundle built (see above); not yet installed on the testing server.
-- **Test fixtures went stale on 2026-11-13** (found 2026-11-16, 300 of 306 pass): `domesticBodies` in
-  `test/agreement-fixtures.ts` travels 2026-11-02 to 2026-11-05, due 2026-11-12, so default settlements are now late.
-  Five tests in `settlements-approval.test.ts` get 422 `settlements.late_reason_required`, and `lists overdue
-  settlements for Finance` sees the "future" trip as overdue. Fix: dates relative to `todayHrm()`, or a fixed year far
-  ahead (rates, fuel and bands must be effective on it).
+- Fixed 2026-11-18: the settlement tests went stale once the fixed fixture trip (2026-11-02 to 2026-11-05, due
+  2026-11-12) became late. `settlements.test.ts` and `settlements-approval.test.ts` now default to a trip that ended
+  yesterday (`todayHrm()` − 4 to − 1); the overdue test reads one page of 100. Other files still use the fixed
+  `domesticBodies` dates, which is fine while they do not test lateness or reminders.

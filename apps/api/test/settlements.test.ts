@@ -10,7 +10,13 @@ import { adminClient, API, bootApp, hrmClient } from './helpers.ts'
 import { attachFile, exportedPayment } from './payment-fixtures.ts'
 
 const url = (p = '') => `${API}/settlements${p}`
-const domestic = domesticBodies(2033, '10102')
+const form1 = domesticBodies(2033, '10102')
+/**
+ * Default trip: ended yesterday, so it is never late or overdue whatever day the suite runs (a fixed trip went
+ * late once its due date passed). Tests that need a late trip pass their own dates.
+ */
+const domestic = (over: Record<string, unknown> = {}) =>
+  form1({ travelFrom: addDays(todayHrm(), -4), travelTo: addDays(todayHrm(), -1), ...over })
 /** Leader 10102, advance holder 10103, deputy 10104. */
 const team = {
   hasAdvance: true,
@@ -260,7 +266,8 @@ describe.skipIf(!dbTestsEnabled)('settlements (draft, lines, receipts)', () => {
     await runWithContext(SYSTEM_CONTEXT, () => transition(submitted.id, 1, 'in_approval'))
     const future = await exportedPayment(platform, finance, hr, domestic(team))
 
-    const res = await finance.get(url('/overdue?sort=-travelTo'))
+    // One page holds every row: other test files add overdue trips with later return dates.
+    const res = await finance.get(url('/overdue?sort=-travelTo&pageSize=100'))
     expect(res.status, JSON.stringify(res.body)).toBe(200)
     const byAgreement = new Map(res.body.data.map((r: any) => [r.agreementId, r]))
     expect(byAgreement.get(unfiled.agreement.id)).toMatchObject({

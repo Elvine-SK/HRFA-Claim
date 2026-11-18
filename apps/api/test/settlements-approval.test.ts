@@ -4,13 +4,20 @@ import type { PlatformApp } from '@elvine-sk/platform-server'
 import type { TestClient } from '@elvine-sk/platform-server/testing'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { addDays, todayHrm } from '../src/shared/dates.ts'
 import { appDb } from '../src/shared/db.ts'
 import { approve, createWorkflow, domesticBodies, roleIds } from './agreement-fixtures.ts'
 import { adminClient, API, bootApp, hrmClient } from './helpers.ts'
 import { attachFile, exportedPayment } from './payment-fixtures.ts'
 
 const url = (p = '') => `${API}/settlements${p}`
-const domestic = domesticBodies(2034, '10102')
+const form1 = domesticBodies(2034, '10102')
+/**
+ * Default trip: ended yesterday, so a submit never needs a late reason whatever day the suite runs (a fixed trip
+ * went late once its due date passed). The late-submission test passes its own dates.
+ */
+const domestic = (over: Record<string, unknown> = {}) =>
+  form1({ travelFrom: addDays(todayHrm(), -4), travelTo: addDays(todayHrm(), -1), ...over })
 let seq = 900 // 888050 Doc.nos this file builds by hand
 
 /** Leader 10102, advance holder 10103, deputy 10104. */
