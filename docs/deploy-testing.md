@@ -1,4 +1,8 @@
-# Install on the testing server (10.0.7.110)
+# Install on the testing app server
+
+Testing hosts: the **app server** (Node.js, PM2, reverse proxy) is still to be named; the **database server**
+`10.0.7.110` holds the HRM database `bcel_hrm_v3` (production HRM: `10.0.2.116`). Nothing of the app is installed
+on `10.0.7.110` except, if agreed, its own database `hr_fam`.
 
 The bundle `hr-fam-<sha>.tar.gz` holds everything the app runs: the API sources with their production
 `node_modules` (platform packages included, no links), the built web (`apps/web/.output`),
@@ -16,7 +20,8 @@ built that way is for inspection only and must not be installed.
 
 - Node.js 22.12 or newer (`node -v`).
 - PM2: `npm install -g pm2` (or copy the package in if the server cannot reach npm).
-- MariaDB 11.4 with an empty app database and a user that owns it (all privileges on that database only):
+- MariaDB 11.4 (on the database server `10.0.7.110` or another, to be agreed) with an empty app database and a user
+  that owns it (all privileges on that database only), reachable from the app server:
 
   ```sql
   CREATE DATABASE hr_fam CHARACTER SET utf8mb4 COLLATE utf8mb4_uca1400_ai_ci;
