@@ -4,7 +4,7 @@ import type { PlatformApp } from '@elvine-sk/platform-server'
 import type { TestClient } from '@elvine-sk/platform-server/testing'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { transition } from '../src/modules/agreements/procedures.ts'
-import { domesticBodies, roleIds } from './agreement-fixtures.ts'
+import { attachPdf, domesticBodies, roleIds } from './agreement-fixtures.ts'
 import { adminClient, API, bootApp, hrmClient } from './helpers.ts'
 
 const url = (p = '') => `${API}/agreements${p}`
@@ -55,6 +55,28 @@ describe.skipIf(!dbTestsEnabled)('agreements (drafts)', () => {
     expect(a.members[1]).toMatchObject({ nameLao: 'ພອນ', departureDate: '2026-11-02', returnDate: '2026-11-05' })
     const lo = await ho.request('GET', url(`/${a.id}`), undefined, { 'accept-language': 'lo' })
     expect(lo.body.data.docNo).toBe('0007.ທຄຕລ.888010.2026')
+  })
+
+  it('saves the signed copies uploaded before the draft existed', async () => {
+    const up = await attachPdf(platform, ho, null, 'signed-before.pdf')
+    expect(up.status).toBe(201)
+    const fileId = ((await up.json()) as any).data.id as string
+    const res = await ho.post(url(), domestic({ members: [{ eid: '10010', isLeader: true }], fileIds: [fileId] }))
+    expect(res.status, JSON.stringify(res.body)).toBe(201)
+    const files = await ho.get(`${API}/files?entityType=agreement&entityId=${res.body.data.id}`)
+    expect(files.body.data.map((f: any) => f.id)).toEqual([fileId])
+  })
+
+  it("refuses someone else's upload and saves nothing", async () => {
+    const up = await attachPdf(platform, member, null)
+    expect(up.status).toBe(201)
+    const othersFile = ((await up.json()) as any).data.id as string
+    const body = domestic({ members: [{ eid: '10010', isLeader: true }] })
+    const res = await ho.post(url(), { ...body, fileIds: [othersFile] })
+    expect(res.status).toBe(422)
+    expect(res.body.error.details).toEqual([expect.objectContaining({ path: 'fileIds.0', code: 'files.not_found' })])
+    // Rolled back: the same Doc.no is still free.
+    expect((await ho.post(url(), body)).status).toBe(201)
   })
 
   it("checks each form's own fields", async () => {

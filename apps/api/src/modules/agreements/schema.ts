@@ -67,6 +67,11 @@ export const AgreementInputSchema = z
 export type AgreementInput = z.infer<typeof AgreementInputSchema>
 export type MemberInput = z.infer<typeof MemberInputSchema>
 
+/** A new draft with the signed copies uploaded beforehand (`POST /files` without `entityId`), claimed on create. */
+export const AgreementCreateSchema = z
+  .intersection(AgreementInputSchema, z.object({ fileIds: z.array(z.string().uuid()).max(20).default([]) }))
+  .openapi('AgreementCreate')
+
 export const AgreementUpdateSchema = z
   .intersection(AgreementInputSchema, z.object({ version: z.number().int().min(1) }))
   .openapi('AgreementUpdate')

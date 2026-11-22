@@ -65,7 +65,8 @@ const label = computed(() => (locale.value === 'lo' ? 'ທຄຕລ' : 'BCEL'))
 </script>
 
 <template>
-  <div class="docno flex flex-wrap items-center gap-1.5">
+  <div class="grid gap-1.5">
+  <div class="docno flex flex-wrap items-stretch gap-1.5">
     <UInput
       :model-value="seq"
       class="w-20"
@@ -84,9 +85,9 @@ const label = computed(() => (locale.value === 'lo' ? 'ທຄຕລ' : 'BCEL'))
       "
       @paste="onPaste"
     />
-    <span class="text-muted">.</span>
+    <span class="self-center text-muted">.</span>
     <span class="docno-label">{{ label }}</span>
-    <span class="text-muted">.</span>
+    <span class="self-center text-muted">.</span>
     <UInput
       :model-value="branch"
       class="w-24"
@@ -100,7 +101,7 @@ const label = computed(() => (locale.value === 'lo' ? 'ທຄຕລ' : 'BCEL'))
       @blur="touched.branch = true"
       @paste="onPaste"
     />
-    <span class="text-muted">.</span>
+    <span class="self-center text-muted">.</span>
     <UInput
       :model-value="year"
       class="w-20"
@@ -120,14 +121,32 @@ const label = computed(() => (locale.value === 'lo' ? 'ທຄຕລ' : 'BCEL'))
       @paste="onPaste"
     />
   </div>
+  <p class="docno-preview">
+    <span class="text-muted">{{ t('agreements.docNo.preview') }}:</span>
+    <span class="mono">
+      <span :class="{ 'text-dimmed': !seq }">{{ seq ? (valid.seq(seq) ? seq.padStart(4, '0') : seq) : 'NNNN' }}</span>.{{ label }}.<span
+        :class="{ 'text-dimmed': !branch }"
+        >{{ branch || 'BBBBBB' }}</span
+      >.<span :class="{ 'text-dimmed': !year }">{{ year || 'YYYY' }}</span>
+    </span>
+  </p>
+  </div>
 </template>
 
 <style scoped>
 .docno-label {
-  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 10px;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-radius);
   background: var(--ui-bg-elevated);
   font-size: 13px;
+}
+.docno-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
 }
 </style>

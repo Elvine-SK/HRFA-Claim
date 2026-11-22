@@ -63,12 +63,21 @@ export async function createWorkflow(
   expect(v.status, JSON.stringify(v.body)).toBe(201)
 }
 
-/** Attach a signed copy (PDF) to the agreement, as the files card does. */
-export async function attachPdf(platform: PlatformApp, client: TestClient, id: string, name = 'signed.pdf', type = 'application/pdf') {
+/**
+ * Attach a signed copy (PDF) to the agreement, as the files card does; with `id` null it is a draft upload for an
+ * agreement not saved yet, as the create wizard sends it.
+ */
+export async function attachPdf(
+  platform: PlatformApp,
+  client: TestClient,
+  id: string | null,
+  name = 'signed.pdf',
+  type = 'application/pdf',
+) {
   const form = new FormData()
   form.append('file', new File([PDF], name, { type }))
   form.append('entityType', 'agreement')
-  form.append('entityId', id)
+  if (id) form.append('entityId', id)
   const headers: Record<string, string> = { origin: TEST_ORIGIN }
   if (client.cookies.size) headers.cookie = [...client.cookies].map(([k, v]) => `${k}=${v}`).join('; ')
   if (client.csrfToken) headers['x-csrf-token'] = client.csrfToken

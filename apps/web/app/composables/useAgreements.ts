@@ -9,6 +9,8 @@ export type Agreement = Schemas['Agreement']
 export type AgreementListItem = Schemas['AgreementListItem']
 export type AgreementMember = Schemas['AgreementMember']
 export type AgreementInput = Schemas['AgreementInput']
+/** A new draft: the fields, and the ids of signed copies uploaded before it existed. */
+export type AgreementCreate = Schemas['AgreementCreate']
 export type AgreementMemberInput = Schemas['AgreementMemberInput']
 export type FormType = Agreement['formType']
 export type PolicyOption = Agreement['policyOption']
@@ -84,7 +86,7 @@ export function useAgreementMutations() {
     useMutation<R, ApiError, V>({ mutationFn: run, onSuccess: () => invalidate() })
   return {
     create: mutation(
-      async (body: AgreementInput) =>
+      async (body: AgreementInput | AgreementCreate) =>
         (await api<DataResponse<Agreement>>('/agreements', { method: 'POST', body })).data,
     ),
     update: mutation(

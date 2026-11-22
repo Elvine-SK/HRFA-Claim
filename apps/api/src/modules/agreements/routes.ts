@@ -3,6 +3,7 @@ import { SubmitBody } from '@elvine-sk/platform-approval/schemas'
 import { getAudit } from '@elvine-sk/platform-audit'
 import { requireUser } from '@elvine-sk/platform-auth'
 import { AppError } from '@elvine-sk/platform-core'
+import { FILES } from '@elvine-sk/platform-files'
 import { NOTIFICATIONS } from '@elvine-sk/platform-notifications'
 import { inTransaction, paginate } from '@elvine-sk/platform-db'
 import {
@@ -36,8 +37,8 @@ import {
   type MemberRow,
 } from './queries.ts'
 import {
+  AgreementCreateSchema,
   agreementFields,
-  AgreementInputSchema,
   AgreementListItemSchema,
   AgreementSchema,
   AgreementUpdateSchema,
@@ -93,8 +94,8 @@ export function agreementRoutes(api: ApiRouter, ctx: ModuleContext) {
       method: 'post',
       path: '/agreements',
       tags,
-      summary: 'Save a new draft agreement (forms 1–4); the system issues its REF',
-      request: jsonBody(AgreementInputSchema),
+      summary: 'Save a new draft agreement (forms 1–4) and claim its signed copies; the system issues its REF',
+      request: jsonBody(AgreementCreateSchema),
       responses: {
         201: jsonContent(dataOf(AgreementSchema), 'Created'),
         ...errorResponses(401, 403, 409, 422),
@@ -102,11 +103,16 @@ export function agreementRoutes(api: ApiRouter, ctx: ModuleContext) {
       },
     }),
     async (c) => {
-      requireUser(c)
-      const input = c.req.valid('json')
+      const { user } = requireUser(c)
+      const { fileIds, ...input } = c.req.valid('json')
       const docNo = docNoOf(input)
       if (!(await mayCreateFor(ctx, c, docNo.branch))) throw AppError.forbidden()
-      const { row, members } = await createDraft(input, docNo)
+      // The draft and its signed copies are saved together: an upload that is not the caller's own rolls both back.
+      const { row, members } = await inTransaction(async () => {
+        const created = await createDraft(input, docNo)
+        if (fileIds.length) await ctx.services.get(FILES).attachAll(fileIds, 'agreement', created.row.id, user.id)
+        return created
+      })
       return c.json({ data: toAgreement(row, members, lang(c)) }, 201)
     },
   )

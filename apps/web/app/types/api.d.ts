@@ -10975,7 +10975,7 @@ export interface paths {
             };
         };
         put?: never;
-        /** Save a new draft agreement (forms 1–4); the system issues its REF */
+        /** Save a new draft agreement (forms 1–4) and claim its signed copies; the system issues its REF */
         post: {
             parameters: {
                 query?: never;
@@ -10985,7 +10985,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": components["schemas"]["AgreementInput"];
+                    "application/json": components["schemas"]["AgreementCreate"];
                 };
             };
             responses: {
@@ -14509,6 +14509,10 @@ export interface components {
             rankCode: string | null;
             accountLak: string | null;
             accountUsd: string | null;
+        };
+        AgreementCreate: components["schemas"]["AgreementInput"] & {
+            /** @default [] */
+            fileIds: string[];
         };
         AgreementInput: {
             /** @enum {string} */

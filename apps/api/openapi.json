@@ -4634,6 +4634,27 @@
           "accountUsd"
         ]
       },
+      "AgreementCreate": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AgreementInput"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "fileIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "maxItems": 20,
+                "default": []
+              }
+            }
+          }
+        ]
+      },
       "AgreementInput": {
         "oneOf": [
           {
@@ -19482,13 +19503,13 @@
         "tags": [
           "Agreements"
         ],
-        "summary": "Save a new draft agreement (forms 1–4); the system issues its REF",
+        "summary": "Save a new draft agreement (forms 1–4) and claim its signed copies; the system issues its REF",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AgreementInput"
+                "$ref": "#/components/schemas/AgreementCreate"
               }
             }
           }

@@ -16,6 +16,24 @@ const draft = useAgreementDraft(undefined, props.formType)
 const form = draft.state
 const errors = useFormErrors<string>()
 const wizard = useTemplateRef('wizard')
+const root = useTemplateRef('root')
+
+// Landing on a step puts the cursor in its first field (the review step has none). When the step opens on an
+// error, the wizard focuses the invalid field afterwards and wins.
+const route = useRoute()
+function focusFirstField() {
+  const body = root.value?.querySelector('form')
+  const first = body?.querySelector<HTMLElement>(
+    'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), button[role="combobox"]:not([disabled])',
+  )
+  first?.focus()
+}
+watch(
+  () => route.query.step,
+  () => nextTick(focusFirstField),
+  { flush: 'post' },
+)
+onMounted(() => nextTick(focusFirstField))
 
 const required = () => z.string().trim().min(1, t('agreements.wizard.required'))
 const PLACES: Record<FormType, string[]> = {
@@ -89,6 +107,13 @@ const steps = computed<WizardStep[]>(() => [
     help: t('agreements.wizard.members.help'),
     fields: ['members'],
   },
+  {
+    key: 'files',
+    label: t('agreements.wizard.files.label'),
+    caption: t('agreements.wizard.files.caption'),
+    help: t('agreements.wizard.files.help'),
+    fields: ['fileIds'],
+  },
   { key: 'review', label: t('agreements.wizard.review.label'), caption: t('agreements.wizard.review.caption'), fields: [] },
 ])
 
@@ -102,6 +127,13 @@ const roles = (m: (typeof form.members)[number]) =>
   ]
     .filter(Boolean)
     .join(', ')
+
+// Signed copies (optional): each file goes up as a draft as soon as it is picked, and the create claims them in
+// its transaction. The field stays mounted for the whole wizard (the wizard shows one step at a time) and is
+// moved into the files step while that step is on screen, so picked files survive Back and Continue.
+const fileIds = ref<string[]>([])
+const uploading = ref(false)
+const filesTarget = ref<HTMLElement | null>(null)
 
 const review = computed(() => ({
   document: [
@@ -129,13 +161,19 @@ const review = computed(() => ({
     label: m.name ? `${m.eid} · ${m.name}` : m.eid,
     value: [roles(m), dates(m.departureDate, m.returnDate)].filter(Boolean).join(' · '),
   })),
+  files: [
+    {
+      label: t('agreements.wizard.files.label'),
+      value: fileIds.value.length ? t('agreements.wizard.files.count', { n: fileIds.value.length }, fileIds.value.length) : t('agreements.wizard.files.none'),
+    },
+  ],
 }))
 
 async function save(validateAll: () => Promise<boolean>) {
   errors.clear()
   if (!(await validateAll())) return
   try {
-    const saved = await create.mutateAsync(draft.body())
+    const saved = await create.mutateAsync({ ...draft.body(), fileIds: fileIds.value })
     wizard.value?.markSaved()
     notify.success(t('agreements.form.saved', { ref: saved.ref }))
     emit('saved', saved)
@@ -155,7 +193,7 @@ async function save(validateAll: () => Promise<boolean>) {
 </script>
 
 <template>
-  <div class="grid gap-4">
+  <div ref="root" class="grid gap-4">
     <UAlert v-if="errors.message.value" color="error" variant="subtle" :description="errors.message.value" />
     <PlatformFormWizard
       ref="wizard"
@@ -174,6 +212,10 @@ async function save(validateAll: () => Promise<boolean>) {
       </template>
       <template #step-members>
         <AgreementsMemberList :draft="draft" :errors="errors.fields" />
+      </template>
+      <template #step-files>
+        <div :ref="(el) => (filesTarget = el as HTMLElement | null)" />
+        <p v-if="errors.fields['fileIds.0']" class="text-sm text-error">{{ errors.fields['fileIds.0'] }}</p>
       </template>
 
       <template #summary>
@@ -194,11 +236,22 @@ async function save(validateAll: () => Promise<boolean>) {
         <p class="text-[13px]">{{ t('agreements.wizard.next') }}</p>
       </template>
       <template #actions="{ validateAll }">
-        <UButton icon="i-lucide-save" :loading="create.isPending.value" @click="save(validateAll)">
+        <UButton icon="i-lucide-save" :loading="create.isPending.value" :disabled="uploading" @click="save(validateAll)">
           {{ t('agreements.form.saveDraft') }}
         </UButton>
       </template>
     </PlatformFormWizard>
+    <div hidden>
+      <Teleport :to="filesTarget ?? 'body'" :disabled="!filesTarget">
+        <PlatformFilesDraftAttachments
+          v-model="fileIds"
+          entity-type="agreement"
+          upload="auto"
+          :disabled="create.isPending.value"
+          @uploading="(busy: boolean) => (uploading = busy)"
+        />
+      </Teleport>
+    </div>
   </div>
 </template>
 

@@ -187,7 +187,7 @@
     },
     "detail": {
       "title": "Travel agreement",
-      "files": "Signed copy",
+      "files": "Attachments",
       "history": "History",
       "cancel": "Cancel agreement",
       "cancelTitle": "Cancel {ref}",
@@ -317,15 +317,23 @@
         "label": "Review",
         "caption": "Check, then save the draft"
       },
-      "next": "Saving keeps the agreement as a draft with its REF. On the agreement page, attach the signed copy, then submit it for approval.",
+      "next": "Saving keeps the agreement as a draft with its REF, with the attachments if you added any. Then submit it for approval from the agreement page (add the attachments there first if you skipped them).",
       "docNoSeq": "Number: 1–4 digits, not 0",
       "docNoBranch": "Branch: 6 digits",
-      "docNoYear": "Year: 4 digits"
+      "docNoYear": "Year: 4 digits",
+      "files": {
+        "label": "Attachments",
+        "caption": "Optional: attach now or later",
+        "help": "PDF, JPG or PNG, 50 MB at most. You can skip this step and attach the signed copy on the agreement page; it is needed before submitting.",
+        "count": "{n} file | {n} files",
+        "none": "None yet (attach on the agreement page)"
+      }
     },
     "docNo": {
       "seq": "Doc.no number",
       "branch": "Doc.no branch",
-      "year": "Doc.no year"
+      "year": "Doc.no year",
+      "preview": "Doc.no"
     }
   },
   "payments": {
