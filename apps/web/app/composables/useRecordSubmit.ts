@@ -50,10 +50,11 @@ export function useRecordSubmit(entityType: MaybeRefOrGetter<string>) {
     submitting.value = true
     try {
       const res = await api<DataResponse<{ requestId: string }>>(path, { method: 'POST', body: { workflow } })
-      await client.invalidateQueries({ queryKey: [APPROVAL_KEY] })
-      notify.success(t('approval.record.submitted'))
+      // Close the picker first: the request exists, the refetch below must not hold the dialog open.
       finish(res.data.requestId)
       choosing.value = false
+      notify.success(t('approval.record.submitted'))
+      await client.invalidateQueries({ queryKey: [APPROVAL_KEY] })
       return res.data.requestId
     } catch (error) {
       // A step the organisation could not fill says why (no unit in the fact, nobody holds the role above it).

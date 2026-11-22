@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormErrorWithId } from '@nuxt/ui'
-import type { WizardStep } from '@elvine-sk/platform-nuxt/utils'
+import type { HeldServerError, ServerFieldError, WizardStep } from '@elvine-sk/platform-nuxt/utils'
 import type { z } from 'zod'
 
 type ReviewRows = Record<string, { label: string; value: string }[]>
@@ -60,7 +60,7 @@ function schemaFor(index: number) {
 }
 const stepSchema = computed(() => (onReview.value ? props.schema : schemaFor(current.value)))
 const stepValid = (index: number) => schemaFor(index).safeParse(props.state).success
-const firstInvalid = (indexes: number[]) => indexes.find((i) => !stepValid(i))
+const firstInvalid = (indexes: number[]) => firstInvalidStep(indexes, stepValid)
 
 // A loaded draft opens every step up to the first invalid one. Set before the URL check below runs.
 if (props.resumed)
@@ -81,8 +81,8 @@ watch(
 const submitted = ref(false)
 const validateOn = computed(() => (submitted.value ? (['input', 'change', 'blur'] as const) : ([] as const)))
 
-// Server field errors wait here until their step is on screen.
-const serverErrors = ref<{ path: string; message: string }[]>([])
+// Server field errors wait here until their step is on screen; editing a field drops its error.
+const serverErrors = shallowRef<HeldServerError[]>([])
 
 function go(index: number) {
   if (index > furthest.value) return
@@ -153,6 +153,7 @@ async function validateAll() {
 }
 
 function applyServerErrors() {
+  serverErrors.value = liveServerErrors(serverErrors.value, props.state)
   const fields = step.value.fields
   const shown = serverErrors.value.filter((e) => fields.includes(e.path.split('.')[0]!))
   if (!shown.length) return
@@ -160,20 +161,24 @@ function applyServerErrors() {
   focusFirst(form.value?.getErrors() ?? [])
 }
 
-/** Puts server field errors on their fields and goes to the earliest step owning one. True if any were known. */
-function setServerErrors(errors: { path: string; message: string }[]) {
-  const known = errors.filter((e) => stepOfField(props.steps, e.path) >= 0)
-  serverErrors.value = known
+/**
+ * Puts server field errors on their fields and goes to the earliest step owning one. True only when every
+ * error found a field; otherwise show the error yourself too (a field no step owns has nowhere to show it).
+ */
+function setServerErrors(errors: ServerFieldError[]) {
+  const { held, unplaced } = holdServerErrors(props.steps, errors, props.state)
+  serverErrors.value = held
   const index = firstErrorStep(
     props.steps,
-    known.map((e) => e.path),
+    held.map((e) => e.path),
   )
-  if (index === null) return false
-  submitted.value = true
-  furthest.value = Math.max(furthest.value, index)
-  if (index === current.value) nextTick(applyServerErrors)
-  else go(index)
-  return true
+  if (index !== null) {
+    submitted.value = true
+    furthest.value = Math.max(furthest.value, index)
+    if (index === current.value) nextTick(applyServerErrors)
+    else go(index)
+  }
+  return unplaced.length === 0 && held.length > 0
 }
 
 watch(current, () => {
@@ -182,7 +187,7 @@ watch(current, () => {
 })
 
 // Unsaved changes: compare with the state at mount or at the last save.
-const snapshot = () => JSON.parse(JSON.stringify(props.state)) as unknown
+const snapshot = () => formSnapshot(props.state) as unknown
 const baseline = shallowRef(snapshot())
 const dirty = computed(() => !sameValues(props.state, baseline.value))
 

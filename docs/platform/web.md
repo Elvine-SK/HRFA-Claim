@@ -74,7 +74,9 @@ steps, validates them and keeps `?step=` in the URL. Your page owns the API call
   a saved draft, so the steps it already passes are open.
 - After every successful save call the exposed `markSaved()`. The wizard asks before the user leaves with
   changes not saved. Call `setServerErrors(fieldErrors)` on a `422`: it puts each error on its field and goes
-  to the earliest step with one.
+  to the earliest step with one. An error stays on its field until the user changes that field. It returns
+  `true` only when every error found a field; on `false` show the error yourself too (a field no step owns has
+  nowhere to show it).
 - To submit for approval from the review step, `useRecordSubmit('<entity>')` runs the same flow as the
   record page's _Submit for approval_. Bind its `choosing` and `choices` to `PlatformApprovalSubmitDialog`.
 
