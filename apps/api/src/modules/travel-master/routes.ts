@@ -20,7 +20,7 @@ import {
   createBorderRoute,
   createCountry,
   deleteRankMap,
-  hrmPostTypes,
+  hrmPositionRanks,
   listBorderRoutes,
   listCountries,
   listGlAccounts,
@@ -53,10 +53,10 @@ import {
   CountryUpdateSchema,
   countryFields,
   GlAccountSchema,
-  HrmPostTypeSchema,
+  HrmPositionRankSchema,
   PostingEntryQuery,
   PostingEntrySchema,
-  PostTypeParam,
+  PostIdParam,
   RankMapBodySchema,
   RankMapSchema,
   RankSchema,
@@ -119,20 +119,24 @@ export function travelMasterRoutes(api: ApiRouter, ctx: ModuleContext) {
     },
   )
 
-  read('/travel-master/rank-map', 'HRM PostType to rank map', RankMapSchema, listRankMap)
+  read('/travel-master/rank-map', 'HRM position (PostID) to rank map', RankMapSchema, listRankMap)
 
   api.openapi(
     createRoute({
       method: 'put',
-      path: '/travel-master/rank-map/{postType}',
+      path: '/travel-master/rank-map/{postId}',
       tags,
-      summary: 'Map (or remap) an HRM PostType to a rank',
-      request: { params: PostTypeParam, ...jsonBody(RankMapBodySchema) },
-      responses: { 200: jsonContent(dataOf(RankMapSchema), 'Mapped'), ...errorResponses(401, 403, 422) },
+      summary: 'Map (or remap) an HRM position to a rank',
+      request: { params: PostIdParam, ...jsonBody(RankMapBodySchema) },
+      responses: {
+        200: jsonContent(dataOf(RankMapSchema), 'Mapped'),
+        ...errorResponses(401, 403, 422),
+        ...unavailable,
+      },
     }),
     async (c) => {
       await requirePermission(ctx, c, MANAGE)
-      const row = await putRankMap(c.req.valid('param').postType, c.req.valid('json').rankCode)
+      const row = await putRankMap(c.req.valid('param').postId, c.req.valid('json').rankCode)
       return c.json({ data: row }, 200)
     },
   )
@@ -140,15 +144,15 @@ export function travelMasterRoutes(api: ApiRouter, ctx: ModuleContext) {
   api.openapi(
     createRoute({
       method: 'delete',
-      path: '/travel-master/rank-map/{postType}',
+      path: '/travel-master/rank-map/{postId}',
       tags,
-      summary: 'Unmap an HRM PostType',
-      request: { params: PostTypeParam },
+      summary: 'Unmap an HRM position',
+      request: { params: PostIdParam },
       responses: { 204: { description: 'Unmapped' }, ...errorResponses(401, 403, 404) },
     }),
     async (c) => {
       await requirePermission(ctx, c, MANAGE)
-      await deleteRankMap(c.req.valid('param').postType)
+      await deleteRankMap(c.req.valid('param').postId)
       return c.body(null, 204)
     },
   )
@@ -156,18 +160,18 @@ export function travelMasterRoutes(api: ApiRouter, ctx: ModuleContext) {
   api.openapi(
     createRoute({
       method: 'get',
-      path: '/travel-master/post-types',
+      path: '/travel-master/positions',
       tags,
-      summary: 'HRM PostTypes with sample position names and their rank',
+      summary: 'Active HRM positions with their PostType and rank',
       responses: {
-        200: jsonContent(dataOf(z.array(HrmPostTypeSchema)), 'PostTypes'),
+        200: jsonContent(dataOf(z.array(HrmPositionRankSchema)), 'Positions'),
         ...errorResponses(401, 403),
         ...unavailable,
       },
     }),
     async (c) => {
       await requirePermission(ctx, c, MANAGE)
-      return c.json({ data: await hrmPostTypes() }, 200)
+      return c.json({ data: await hrmPositionRanks() }, 200)
     },
   )
 

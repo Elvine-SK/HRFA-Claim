@@ -95,7 +95,7 @@ transfer) plus the `files` capability. App modules under `apps/api/src/modules/`
 | --------------- | ---------------------------------------------------------------------------------------------------- |
 | `hrm`           | Second, read-only database connection to HRM; employee, organisation, geography and holiday lookups. |
 | `auth-hrm`      | Sign-in handoff from the HRM portal; links an HRM employee to a platform user.                       |
-| `travel-master` | Ranks, PostType-to-rank map, zones, countries, border routes, rates, advance bands, fuel price, GL accounts, posting entries. |
+| `travel-master` | Ranks, position-to-rank map, zones, countries, border routes, rates, advance bands, fuel price, GL accounts, posting entries. |
 | `agreements`    | Forms 1–4, members, attachments, approval, REF issue, Doc.no checks.                                 |
 | `payments`      | Calculation, checking table, approval, posting batches, upload file.                                 |
 | `settlements`   | Forms 5–6, expense lines, receipts, approval chain, return or top-up posting batch.                  |
@@ -122,7 +122,7 @@ time-clock code (ຂ3).
 | Position          | `hrm_employee.POSITION_CODE` → `hrm_position.PostName`                                      |
 | Department        | `DEPARTMENT_CODE` → `hrm_department`; section and unit from `hrm_section`, `hrm_unit`       |
 | Branch            | `hrm_employee.BRANCH_CODE` (default `888010`) → `hrm_branch`                                |
-| Rank              | `hrm_position.PostType` → this app's rank map → `P1`…`P9`                                   |
+| Rank              | `hrm_position.PostID` → this app's rank map → `P1`…`P9`                                     |
 | Account           | `hrm_employee_account_currency` where `ccy` matches and `is_deleted = 0`                    |
 
 An employee is selectable only when `IS_DELETE = 'N'`, `APPROVED_STATUS = 'A'`, `WORK_STATUS = 1` and
@@ -134,13 +134,15 @@ Rules:
 
 - **Snapshot.** When an agreement is submitted, each member's name, position, department, branch, rank code and
   account numbers are copied onto the member row. Later HRM changes do not alter a submitted document.
-- **Rank map.** `PostType` groups positions of one level and is not the P number itself (PostType 7 is head of
-  department, centre or branch, which is `P3`). The mapping is a table in this app, edited by an administrator.
-  A member whose `PostType` has no mapping blocks submission.
+- **Rank map.** Each HRM position (`hrm_position.PostID`) is mapped to one rank; one rank covers many positions.
+  `PostType` is too coarse to map from: PostType 10 holds both heads of section and heads of service unit, and some
+  positions have no PostType. The mapping is a table in this app, edited by an administrator on the rank map page
+  (which shows the PostType beside each position as a guide). A member whose position has no mapping blocks
+  submission.
 - **Acting positions** (ກ15). A member who is "ຮັກສາການ" (holding a post in an acting capacity) is paid at the
   rank of their own position: a deputy head of department acting as head stays at the deputy rank. Nothing is
   entered. A member who is "ວ່າການ" (filling a post) is paid at the rank of the post filled: HR picks that position
-  on the member row, the rank comes from its `PostType` through the rank map, and the form shows both positions.
+  on the member row, the rank comes from that position through the rank map, and the form shows both positions.
   Whether HRM already records "ວ່າການ" is open (section 17). There is no other rank override.
 - **Board members.** Board members who are not BCEL staff are not in HRM; their trips are requested on paper
   outside the app (ກ15). Board members who are staff but not directors get `P3` (regulation); how that is
@@ -179,7 +181,7 @@ granted). The kit for the HRM team is [`docs/hrm-handoff.md`](../hrm-handoff.md)
 
 ## 7. Master data
 
-- **Ranks** `P1`–`P9` with Lao and English names, and the **PostType-to-rank map**.
+- **Ranks** `P1`–`P9` with Lao and English names, and the **position-to-rank map** (PostID).
 - **Zones**: `D` domestic, `OB1` border, `OA1`/`OA2` Asia-Pacific groups 1 and 2, `OE1`/`OE2` Europe groups 1
   and 2. Daily and accommodation rates for `D` and `OB1` are in LAK, the others in USD. Rate codes are the zone
   followed by the rank, as in the code file: `DP1`…`DP9`, `OB1P1`…, `OA1P1`…, `OA2P1`…, `OE1P1`…, `OE2P1`….
@@ -555,7 +557,7 @@ working answers" and "Plan 5 working answers"; all still to confirm with Finance
 
 Needed from HRM and IT:
 
-1. The full `PostType` → `P1`–`P9` mapping (ຂ1).
+1. The full HRM position (PostID) → `P1`–`P9` mapping (ຂ1).
 2. Status of `hrm_employee_account_currency` on testing and production, USD and THB accounts, and one active
    account per currency (ຂ2).
 3. The database user for testing, and the handoff table (ຂ5, ຂ7).

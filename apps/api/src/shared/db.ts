@@ -14,7 +14,7 @@ export interface TravelRanksTable {
   sortOrder: number
 }
 export interface TravelRankMapTable extends StandardColumns {
-  postType: number
+  postId: number
   rankCode: string
 }
 export interface TravelZonesTable {

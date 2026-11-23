@@ -9,7 +9,7 @@ export type TravelRank = Schemas['TravelRank']
 export type TravelZone = Schemas['TravelZone']
 export type TravelGlAccount = Schemas['TravelGlAccount']
 export type TravelRankMap = Schemas['TravelRankMap']
-export type TravelHrmPostType = Schemas['TravelHrmPostType']
+export type TravelHrmPositionRank = Schemas['TravelHrmPositionRank']
 export type TravelCountry = Schemas['TravelCountry']
 export type TravelCountryCreate = Schemas['TravelCountryCreate']
 export type TravelCountryUpdate = Schemas['TravelCountryUpdate']
@@ -76,7 +76,7 @@ export const useTravelRanks = reference<TravelRank>('ranks')
 export const useTravelZones = reference<TravelZone>('zones')
 export const useTravelGlAccounts = reference<TravelGlAccount>('gl-accounts')
 export const useTravelRankMap = reference<TravelRankMap>('rank-map')
-export const useTravelPostTypes = reference<TravelHrmPostType>('post-types')
+export const useTravelPositionRanks = reference<TravelHrmPositionRank>('positions')
 export const useTravelFlatRates = reference<TravelFlatRateOverview>('flat-rates')
 
 export function useTravelBorderRoutes() {
@@ -123,11 +123,11 @@ export function useTravelMasterMutations() {
     useMutation<R, ApiError, V>({ mutationFn: run, onSuccess: () => invalidate() })
 
   return {
-    mapRank: mutation(async (v: { postType: number; rankCode: string }) => {
-      await api(`${BASE}/rank-map/${v.postType}`, { method: 'PUT', body: { rankCode: v.rankCode } })
+    mapRank: mutation(async (v: { postId: number; rankCode: string }) => {
+      await api(`${BASE}/rank-map/${v.postId}`, { method: 'PUT', body: { rankCode: v.rankCode } })
     }),
-    unmapRank: mutation(async (postType: number) => {
-      await api(`${BASE}/rank-map/${postType}`, { method: 'DELETE' })
+    unmapRank: mutation(async (postId: number) => {
+      await api(`${BASE}/rank-map/${postId}`, { method: 'DELETE' })
     }),
     createCountry: mutation(
       async (body: TravelCountryCreate) =>

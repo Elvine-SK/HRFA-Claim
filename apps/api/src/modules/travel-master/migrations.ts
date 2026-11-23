@@ -257,4 +257,18 @@ export const travelMasterMigrations: MigrationSet = {
         .execute()
     },
   },
+
+  // Ranks are mapped per HRM position (PostID), not per PostType: one PostType mixes positions of different
+  // ranks, and some positions have no PostType. A PostType row cannot be turned into positions here (HRM is
+  // another database), so the old rows go and the positions are mapped on the rank map page.
+  '202611230100_travel-master_rank_map_by_position': {
+    async up(db: Kysely<any>) {
+      await db.deleteFrom('travel_rank_map').execute()
+      await db.schema.alterTable('travel_rank_map').dropColumn('post_type').execute()
+      await db.schema
+        .alterTable('travel_rank_map')
+        .addColumn('post_id', sql`int`, (c) => c.notNull().unique())
+        .execute()
+    },
+  },
 }

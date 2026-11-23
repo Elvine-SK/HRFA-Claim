@@ -7,7 +7,7 @@ import { adminClient, API, bootApp, hrmClient } from './helpers.ts'
 
 const url = (p = '') => `${API}/agreements${p}`
 const domestic = domesticBodies(2028, '10030')
-// 10035's own position has no rank yet (PostType 9); filling post 12 gives P3.
+// 10035's own position (30) has no rank yet; filling post 12 gives P3.
 const TEAM = [{ eid: '10030', isLeader: true }, { eid: '10035', actingPositionCode: '12' }]
 
 describe.skipIf(!dbTestsEnabled)('agreements (cancel and signed copies)', () => {

@@ -48,19 +48,19 @@ export const PostingEntryQuery = z.object({
 export const RankMapSchema = z
   .object({
     id: z.string().uuid(),
-    postType: z.number().int(),
+    postId: z.number().int(),
     rankCode: z.string(),
     version: z.number().int(),
   })
   .openapi('TravelRankMap')
 
-export const PostTypeParam = z.object({
-  postType: z.coerce
+export const PostIdParam = z.object({
+  postId: z.coerce
     .number()
     .int()
     .min(0)
-    .max(1_000_000)
-    .openapi({ param: { name: 'postType', in: 'path' } }),
+    .max(999_999_999)
+    .openapi({ param: { name: 'postId', in: 'path' } }),
 })
 
 export const RankMapBodySchema = z
@@ -68,13 +68,15 @@ export const RankMapBodySchema = z
   .strict()
   .openapi('TravelRankMapInput')
 
-export const HrmPostTypeSchema = z
+export const HrmPositionRankSchema = z
   .object({
-    postType: z.number().int(),
-    postNames: z.array(z.string()),
+    postId: z.number().int(),
+    name: z.string(),
+    nameEn: z.string().nullable(),
+    postType: z.number().int().nullable(),
     mapped: z.string().nullable(),
   })
-  .openapi('TravelHrmPostType')
+  .openapi('TravelHrmPositionRank')
 
 export const CountrySchema = z
   .object({
@@ -153,7 +155,7 @@ export const countryFields: FieldMap = {
   zoneCode: { type: 'string', sortable: true, ops: ['eq', 'in'] },
 }
 
-export const rankMapHistory = { entityType: 'travel_rank_map', tracked: ['postType', 'rankCode'] } as const
+export const rankMapHistory = { entityType: 'travel_rank_map', tracked: ['postId', 'rankCode'] } as const
 export const countryHistory = {
   entityType: 'travel_country',
   tracked: ['iso2', 'nameLo', 'nameEn', 'zoneCode'],

@@ -26,7 +26,7 @@ const messages = {
 }
 
 /**
- * Travel reference data (spec §7): ranks and the PostType map, zones, countries, border routes, effective-dated
+ * Travel reference data (spec §7): ranks and the position (PostID) map, zones, countries, border routes, effective-dated
  * rates, flat rates and advance bands, and GL accounts, with the lookups the agreement and settlement modules use.
  */
 export const travelMasterModule = defineModule({

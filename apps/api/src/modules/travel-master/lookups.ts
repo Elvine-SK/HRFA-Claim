@@ -12,12 +12,12 @@ export type AdvanceKind = 'domestic_days' | 'group_size'
 /** Domestic advances are per trip in LAK; border and overseas advances per country in USD. */
 export const ADVANCE_CURRENCY: Record<AdvanceKind, Currency> = { domestic_days: 'LAK', group_size: 'USD' }
 
-/** The rank of an HRM PostType, or `null` when it is not mapped (never a default rank). */
-export async function rankForPostType(postType: number): Promise<RankCode | null> {
+/** The rank of an HRM position (PostID), or `null` when it is not mapped (never a default rank). */
+export async function rankForPosition(postId: number): Promise<RankCode | null> {
   const row = await currentDb()
     .selectFrom('travelRankMap')
     .select('rankCode')
-    .where('postType', '=', postType)
+    .where('postId', '=', postId)
     .executeTakeFirst()
   return (row?.rankCode as RankCode | undefined) ?? null
 }

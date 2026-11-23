@@ -97,7 +97,7 @@ Reviews: a security review of the sign-in (0 Critical, 5 Important, all fixed) a
 ## What plan 2 built
 
 - `travel-master` module: reference tables (ranks, zones, countries, border routes, rank map, rates, flat
-  rates, advance bands, fuel, GL), seeded from the code file and the regulation; lookups `rankForPostType`,
+  rates, advance bands, fuel, GL), seeded from the code file and the regulation; lookups `rankForPosition`,
   `zoneOf`, `countryByIso2`, `rateOn`, `flatRateOn`, `advanceOn`; a money helper (decimals and rounding);
   routes under `/api/v1/travel-master`; effective-dated sets (a new set closes the previous one). A set must start after today, except the fuel price,
   which may start today (`fuel_price` only; earlier dates answer 409 `travel_master.set_in_effect`).
@@ -429,8 +429,8 @@ Carried from plan 4 (still open unless struck):
 - The set-up command for the agreement, payment and settlement workflows is not built: the approval module creates workflows
   only through its HTTP routes, so both are created by hand ([`docs/deploy-testing.md`](docs/deploy-testing.md))
   until proposal C6.
-- Finance confirming the plan 4 working answers (above), the Europe group 1 word (question 2) and the `PostType` map
-  (ຂ1).
+- Finance confirming the plan 4 working answers (above), the Europe group 1 word (question 2) and the position (PostID)
+  → rank map (ຂ1).
 - The seed migration imports `RANK_CODES` from `lookups.ts`; keep that constant unchanged (the seed is frozen).
 - `shared/db.ts` types the app's tables; new tables go there too.
 - Test files share one database per run: give each file its own people (fixture EIDs), Doc.no year
@@ -442,7 +442,7 @@ Carried from plan 4 (still open unless struck):
 - Testing database user (ຂ7) and the HRM redirect (ຂ5, kit in `docs/hrm-handoff.md`). `tb_app_handoff` is already
   in the test `bcel_hrm_v3` (seen 2026-11-18); the app reads HRM with `root` until the read-only user exists.
 - Open items in the plan 2 seed: spec v3 §17 business question 2 (the unclear Europe-group-1 word; Italy and
-  Brazil depend on it), the `PostType` → `P1`–`P9` map (ຂ1), the Lao spelling of AE to confirm, and the
+  Brazil depend on it), the HRM position (PostID) → `P1`–`P9` map (ຂ1), the Lao spelling of AE to confirm, and the
   Caucasus countries (AM, AZ, GE) seeded in zone group OA2. The visual browser checks of the `/master` pages
   are still to do.
 - Plan 5 working answers (above) to confirm with Finance: questions 5 and 8. The full list, with the build step each blocks, is spec v3 §17–18.

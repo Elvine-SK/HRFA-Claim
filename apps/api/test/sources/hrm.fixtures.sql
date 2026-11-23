@@ -23,7 +23,7 @@ INSERT INTO hrm_unit (BRANCH_ID, UNIT_ID, FULL_NAME_LA, FULL_NAME_EN) VALUES
 INSERT INTO hrm_position (PostID, PostName, PostNameEng, PostType, PostStatus, PostOrderBy) VALUES
   (12, 'ຫົວໜ້າພະແນກ', 'Head of Department', 7, 'Y', 1),
   (30, 'ວິຊາການ', 'Officer', 9, 'Y', 2),
-  -- PostType 3 has no rank mapping in the app's seed.
+  -- Only position 12 has a rank in the tests (test/global-setup.ts).
   (40, 'ຮອງຫົວໜ້າຂະແໜງ', 'Deputy Head of Section', 3, 'Y', 3);
 
 INSERT INTO hrm_province (PROVINCE_CODE, COUNTRY_CODE, PROVINCE_LA, PROVINCE) VALUES
@@ -61,7 +61,7 @@ INSERT INTO hrm_employee
   ('10022', 'ສີ', 'ວົງໄຊ', 'Sy', 'Vongxay', '888020', '0101', NULL, NULL, '00', '12', 1, 'N', 'A'),
   ('10023', 'ຄຳ', 'ແສງ', 'Kham', 'Saeng', '888020', '0101', NULL, NULL, '00', '12', 1, 'N', 'A'),
   -- Approval tests (their own people, so roles granted there do not reach other test files).
-  -- Head office: HR officer, section head (unmapped PostType 3), department head, management, finance, an officer.
+  -- Head office: HR officer, section head (unmapped position 40), department head, management, finance, an officer.
   ('10030', 'ວັນ', 'ໄຊ', 'Vanh', 'Xay', '888010', '0101', NULL, NULL, '00', '12', 1, 'N', 'A'),
   ('10031', 'ລີ', 'ພອນ', 'Ly', 'Phone', '888010', '0101', NULL, NULL, '00', '40', 1, 'N', 'A'),
   ('10032', 'ນາງ', 'ຄຳ', 'Nang', 'Kham', '888010', '0101', NULL, NULL, '00', '12', 1, 'N', 'A'),

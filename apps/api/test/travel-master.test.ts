@@ -9,7 +9,7 @@ import {
   countryByIso2,
   flatRateOn,
   postingEntries,
-  rankForPostType,
+  rankForPosition,
   rateOn,
   zoneOf,
 } from '../src/modules/travel-master/lookups.ts'
@@ -26,10 +26,10 @@ describe.skipIf(!dbTestsEnabled)('travel-master reference data', () => {
     await platform?.ctx.db.destroy()
   })
 
-  it('maps PostType 7 to P3 and nothing else yet', async () => {
+  it('maps position 12 to P3 and leaves the others unmapped', async () => {
     await sys(async () => {
-      expect(await rankForPostType(7)).toBe('P3')
-      expect(await rankForPostType(3)).toBeNull()
+      expect(await rankForPosition(12)).toBe('P3')
+      expect(await rankForPosition(40)).toBeNull()
     })
   })
 
@@ -233,7 +233,7 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes', () => {
     expect(gl.body.data).toHaveLength(7)
     const map = await someone.get(url('/rank-map'))
     expect(map.status).toBe(200)
-    expect(map.body.data).toEqual([expect.objectContaining({ postType: 7, rankCode: 'P3', version: 1 })])
+    expect(map.body.data).toEqual([expect.objectContaining({ postId: 12, rankCode: 'P3', version: 1 })])
     expect((await new TestClient(platform).get(url('/rank-map'))).status).toBe(401)
   })
 
@@ -302,14 +302,14 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes', () => {
   })
 
   it('refuses writes without travel_master.manage', async () => {
-    expect((await someone.put(url('/rank-map/9'), { rankCode: 'P9' })).status).toBe(403)
-    expect((await someone.delete(url('/rank-map/7'))).status).toBe(403)
+    expect((await someone.put(url('/rank-map/30'), { rankCode: 'P9' })).status).toBe(403)
+    expect((await someone.delete(url('/rank-map/12'))).status).toBe(403)
     expect((await someone.post(url('/border-routes'), { nameLo: 'x', nameEn: 'x' })).status).toBe(403)
     const country = { iso2: 'XK', nameLo: 'x', nameEn: 'x', zoneCode: 'OE1' }
     expect((await someone.post(url('/countries'), country)).status).toBe(403)
     expect((await someone.patch(url(`/countries/${missing}`), { version: 1 })).status).toBe(403)
     expect((await someone.patch(url(`/border-routes/${missing}`), { version: 1 })).status).toBe(403)
-    expect((await someone.get(url('/post-types'))).status).toBe(403)
+    expect((await someone.get(url('/positions'))).status).toBe(403)
   })
 
   it('lists every master data page under its menu item, each behind travel_master.manage', async () => {
@@ -331,24 +331,34 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes', () => {
     expect(master.children.every((c: any) => c.permission === 'travel_master.manage')).toBe(true)
   })
 
-  it('maps, remaps and unmaps a PostType', async () => {
-    expect((await manager.put(url('/rank-map/9'), { rankCode: 'P9' })).status).toBe(200)
-    const remapped = await manager.put(url('/rank-map/9'), { rankCode: 'P8' })
-    expect(remapped.body.data).toMatchObject({ postType: 9, rankCode: 'P8', version: 2 })
-    expect((await manager.put(url('/rank-map/9'), { rankCode: 'P0' })).status).toBe(422)
-    expect((await manager.delete(url('/rank-map/9'))).status).toBe(204)
-    const left = (await someone.get(url('/rank-map'))).body.data.map((m: { postType: number }) => m.postType)
-    expect(left).toEqual([7])
+  it('maps, remaps and unmaps a position', async () => {
+    expect((await manager.put(url('/rank-map/30'), { rankCode: 'P9' })).status).toBe(200)
+    const remapped = await manager.put(url('/rank-map/30'), { rankCode: 'P8' })
+    expect(remapped.body.data).toMatchObject({ postId: 30, rankCode: 'P8', version: 2 })
+    expect((await manager.put(url('/rank-map/30'), { rankCode: 'P0' })).status).toBe(422)
+    expect((await manager.delete(url('/rank-map/30'))).status).toBe(204)
+    const left = (await someone.get(url('/rank-map'))).body.data.map((m: { postId: number }) => m.postId)
+    expect(left).toEqual([12])
   })
 
-  it('refuses to unmap a PostType that is not mapped', async () => {
+  it('refuses to map a position HRM does not have', async () => {
+    const res = await manager.put(url('/rank-map/99'), { rankCode: 'P9' })
+    expect(res.status).toBe(422)
+    expect(res.body.error.code).toBe('travel_master.unknown_position')
+  })
+
+  it('refuses to unmap a position that is not mapped', async () => {
     expect((await manager.delete(url('/rank-map/99'))).status).toBe(404)
   })
 
-  it('lists HRM PostTypes with their mapping', async () => {
-    const res = await manager.get(url('/post-types'))
+  it('lists active HRM positions with their PostType and rank', async () => {
+    const res = await manager.get(url('/positions'))
     expect(res.status).toBe(200)
-    expect(res.body.data.find((p: { postType: number }) => p.postType === 7)).toMatchObject({ mapped: 'P3' })
+    expect(res.body.data).toEqual([
+      { postId: 40, name: 'ຮອງຫົວໜ້າຂະແໜງ', nameEn: 'Deputy Head of Section', postType: 3, mapped: null },
+      { postId: 12, name: 'ຫົວໜ້າພະແນກ', nameEn: 'Head of Department', postType: 7, mapped: 'P3' },
+      { postId: 30, name: 'ວິຊາການ', nameEn: 'Officer', postType: 9, mapped: null },
+    ])
   })
 
   it('searches countries by first letters in both languages', async () => {
@@ -438,14 +448,14 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes', () => {
   })
 
   it('records history of a new rank mapping', async () => {
-    await manager.put(url('/rank-map/8'), { rankCode: 'P7' })
+    await manager.put(url('/rank-map/40'), { rankCode: 'P7' })
     try {
       const rows = await sys(() =>
         currentDb().selectFrom('recordHistory').select('action').where('entityType', '=', 'travel_rank_map').execute(),
       )
       expect(rows.map((r) => r.action)).toContain('create')
     } finally {
-      await manager.delete(url('/rank-map/8'))
+      await manager.delete(url('/rank-map/40'))
     }
   })
 })
@@ -728,8 +738,8 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes with HRM down', () => {
     await platform?.ctx.db.destroy()
   })
 
-  it('answers 503 on post-types but still serves the rest', async () => {
-    expect((await manager.get(`${API}/travel-master/post-types`)).status).toBe(503)
+  it('answers 503 on positions but still serves the rest', async () => {
+    expect((await manager.get(`${API}/travel-master/positions`)).status).toBe(503)
     expect((await manager.get(`${API}/travel-master/zones`)).status).toBe(200)
   })
 })

@@ -145,8 +145,8 @@ Once, after the first migration that includes plan 3:
    `finance_officer` (told when an agreement of their branch is approved). An approver is found by their HRM
    branch: a branch without a section head, department head or management user cannot submit (`no eligible
    approver`).
-3. Travel master data → Rank map: map every PostType of the members (only PostType 7 → P3 is seeded, ຂ1). A member
-   whose PostType has no rank blocks submission.
+3. Travel master data → Rank map: map every HRM position (PostID) of the members; nothing is seeded (ຂ1). A member
+   whose position has no rank blocks submission.
 
 ## Payment approval
 

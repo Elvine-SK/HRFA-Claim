@@ -53,14 +53,19 @@
     "publish": "ເຜີຍແຜ່",
     "rankMap": {
       "title": "ການຈັບຄູ່ຊັ້ນ",
-      "line": "PostType ຂອງ HRM ແຕ່ລະອັນຢູ່ຊັ້ນໃດ",
-      "hint": "ທຸກ PostType ຂອງ HRM ຕ້ອງຈັບຄູ່ກັບຊັ້ນ P1 ຫາ P9 ກ່ອນ ຈຶ່ງຈະຫາອັດຕາເດີນທາງຂອງພະນັກງານໄດ້.",
-      "unmapped": "{n} PostType ຍັງບໍ່ມີຊັ້ນ | {n} PostType ຍັງບໍ່ມີຊັ້ນ",
+      "line": "ຕຳແໜ່ງ HRM ແຕ່ລະອັນຢູ່ຊັ້ນໃດ",
+      "hint": "ທຸກຕຳແໜ່ງ (PostID) ຂອງ HRM ຕ້ອງຈັບຄູ່ກັບຊັ້ນ P1 ຫາ P9 ກ່ອນ ຈຶ່ງຈະຫາອັດຕາເດີນທາງຂອງພະນັກງານໄດ້.",
+      "unmapped": "{n} ຕຳແໜ່ງຍັງບໍ່ມີຊັ້ນ | {n} ຕຳແໜ່ງຍັງບໍ່ມີຊັ້ນ",
       "postType": "PostType",
-      "positions": "ຕົວຢ່າງຕຳແໜ່ງ",
       "rank": "ຊັ້ນ",
       "notMapped": "ຍັງບໍ່ຈັບຄູ່",
-      "pick": "ເລືອກຊັ້ນ"
+      "pick": "ເລືອກຊັ້ນ",
+      "postId": "PostID",
+      "position": "ຕຳແໜ່ງ",
+      "search": "ຄົ້ນຫາຕາມຊື່ ຫຼື PostID",
+      "unmappedOnly": "ສະເພາະທີ່ຍັງບໍ່ຈັບຄູ່",
+      "mappedOnly": "ສະເພາະທີ່ຈັບຄູ່ແລ້ວ",
+      "none": "ບໍ່ມີຕຳແໜ່ງທີ່ກົງກັນ"
     },
     "countries": {
       "title": "ປະເທດ",
@@ -460,7 +465,7 @@
     "agreements_no_advance": "ສັນຍານີ້ບໍ່ມີເງິນລ່ວງໜ້າ",
     "agreements_leader_required": "ໝາຍຫົວໜ້າຄະນະໜຶ່ງຄົນ",
     "agreements_holder_required": "ໝາຍສະມາຊິກທີ່ຖືເງິນລ່ວງໜ້າ",
-    "agreements_rank_unmapped": "ຕຳແໜ່ງຂອງສະມາຊິກນີ້ຍັງບໍ່ມີຊັ້ນ: ໃຫ້ຜູ້ດູແລລະບົບກຳນົດ PostType",
+    "agreements_rank_unmapped": "ຕຳແໜ່ງຂອງສະມາຊິກນີ້ຍັງບໍ່ມີຊັ້ນ: ໃຫ້ຜູ້ດູແລລະບົບຈັບຄູ່ຕຳແໜ່ງນີ້ກັບຊັ້ນ",
     "agreements_account_missing": "ບໍ່ມີບັນຊີສະກຸນເງິນນີ້ໃນ HRM",
     "agreements_signed_copy_required": "ແນບສັນຍາທີ່ເຊັນແລ້ວກ່ອນສົ່ງ",
     "agreements_not_draft": "ແກ້ໄຂໄດ້ສະເພາະສັນຍາທີ່ເປັນສະບັບຮ່າງ",

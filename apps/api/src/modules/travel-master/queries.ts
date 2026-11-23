@@ -7,12 +7,14 @@ import {
   paginate,
   scopedBy,
   source,
+  sql,
   updateVersioned,
   uuidBin,
   writeHistory,
 } from '@elvine-sk/platform-db'
 import { toIso } from '@elvine-sk/platform-server'
 import '../../sources/hrm.ts'
+import { findPosition } from '../hrm/positions.ts'
 import { borderRouteHistory, countryFields, countryHistory, rankMapHistory } from './schema.ts'
 
 export const listRanks = () =>
@@ -45,23 +47,25 @@ async function requireZone(code: string) {
 
 // Rank map
 
-const rankMapRows = () => currentDb().selectFrom('travelRankMap').select(['id', 'postType', 'rankCode', 'version'])
+const rankMapRows = () => currentDb().selectFrom('travelRankMap').select(['id', 'postId', 'rankCode', 'version'])
 
-export const listRankMap = () => rankMapRows().orderBy('postType').execute()
+export const listRankMap = () => rankMapRows().orderBy('postId').execute()
 
-const findRankMap = (postType: number) => rankMapRows().where('postType', '=', postType).executeTakeFirst()
+const findRankMap = (postId: number) => rankMapRows().where('postId', '=', postId).executeTakeFirst()
 
-export async function putRankMap(postType: number, rankCode: string) {
+export async function putRankMap(postId: number, rankCode: string) {
   await requireRank(rankCode)
+  if (!(await findPosition(String(postId))))
+    throw new AppError('travel_master.unknown_position', 'This HRM position does not exist', { status: 422 })
   return inTransaction(async () => {
-    const before = await findRankMap(postType)
+    const before = await findRankMap(postId)
     if (!before) {
       const id = uuidv7()
       await currentDb()
         .insertInto('travelRankMap')
-        .values({ ...createdStamp(id), postType, rankCode })
+        .values({ ...createdStamp(id), postId, rankCode })
         .execute()
-      await writeHistory(rankMapHistory, { entityId: id, version: 1, action: 'create', after: { postType, rankCode } })
+      await writeHistory(rankMapHistory, { entityId: id, version: 1, action: 'create', after: { postId, rankCode } })
     } else {
       const next = await updateVersioned(
         'travel_rank_map',
@@ -78,37 +82,37 @@ export async function putRankMap(postType: number, rankCode: string) {
         after: { ...before, rankCode },
       })
     }
-    return (await findRankMap(postType))!
+    return (await findRankMap(postId))!
   })
 }
 
-export async function deleteRankMap(postType: number) {
+export async function deleteRankMap(postId: number) {
   await inTransaction(async () => {
-    const before = await findRankMap(postType)
+    const before = await findRankMap(postId)
     if (!before) throw AppError.notFound()
     await currentDb().deleteFrom('travelRankMap').where('id', '=', uuidBin(before.id)).execute()
     await writeHistory(rankMapHistory, { entityId: before.id, version: before.version + 1, action: 'delete', before })
   })
 }
 
-/** HRM PostTypes with up to five position names each, and the rank each is mapped to. */
-export async function hrmPostTypes() {
+/** Active HRM positions (PostID, names, PostType) and the rank each is mapped to, by PostType then PostID. */
+export async function hrmPositionRanks() {
   const positions = await source('hrm')
     .selectFrom('hrmPosition')
-    .select(['postid', 'postname', 'posttype'])
-    .where('posttype', 'is not', null)
+    .select(['postid', 'postname', 'postnameeng', 'posttype'])
+    .where('poststatus', '=', 'Y')
+    .orderBy(sql`PostType is null`)
     .orderBy('posttype')
     .orderBy('postid')
     .execute()
-  const mapped = new Map((await listRankMap()).map((m) => [m.postType, m.rankCode]))
-  const byType = new Map<number, string[]>()
-  for (const p of positions) {
-    const names = byType.get(p.posttype!) ?? []
-    const name = p.postname?.trim()
-    if (name && names.length < 5 && !names.includes(name)) names.push(name)
-    byType.set(p.posttype!, names)
-  }
-  return [...byType].map(([postType, postNames]) => ({ postType, postNames, mapped: mapped.get(postType) ?? null }))
+  const mapped = new Map((await listRankMap()).map((m) => [m.postId, m.rankCode]))
+  return positions.map((p) => ({
+    postId: p.postid,
+    name: p.postname?.trim() || String(p.postid),
+    nameEn: p.postnameeng?.trim() || null,
+    postType: p.posttype,
+    mapped: mapped.get(p.postid) ?? null,
+  }))
 }
 
 // Countries

@@ -53,14 +53,19 @@
     "publish": "Publish",
     "rankMap": {
       "title": "Rank map",
-      "line": "Which rank each HRM PostType belongs to",
-      "hint": "Each HRM PostType must belong to one rank P1 to P9 before travel rates can be found for its staff.",
-      "unmapped": "{n} PostType has no rank yet | {n} PostTypes have no rank yet",
+      "line": "Which rank each HRM position belongs to",
+      "hint": "Each HRM position (PostID) must belong to one rank P1 to P9 before travel rates can be found for its staff.",
+      "unmapped": "{n} position has no rank yet | {n} positions have no rank yet",
       "postType": "PostType",
-      "positions": "Sample positions",
       "rank": "Rank",
       "notMapped": "Not mapped",
-      "pick": "Pick a rank"
+      "pick": "Pick a rank",
+      "postId": "PostID",
+      "position": "Position",
+      "search": "Search by name or PostID",
+      "unmappedOnly": "Not mapped only",
+      "mappedOnly": "Mapped only",
+      "none": "No position matches"
     },
     "countries": {
       "title": "Countries",
@@ -460,7 +465,7 @@
     "agreements_no_advance": "This agreement has no advance",
     "agreements_leader_required": "Mark exactly one team leader",
     "agreements_holder_required": "Mark the member who holds the advance",
-    "agreements_rank_unmapped": "This member's position has no rank yet: ask an administrator to map its PostType",
+    "agreements_rank_unmapped": "This member's position has no rank yet: ask an administrator to map the position on the rank map",
     "agreements_account_missing": "No account in this currency in HRM",
     "agreements_signed_copy_required": "Attach the signed agreement before submitting",
     "agreements_not_draft": "Only a draft agreement can be changed",

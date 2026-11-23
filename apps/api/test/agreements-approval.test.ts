@@ -80,7 +80,7 @@ describe.skipIf(!dbTestsEnabled)('agreements (submit and approval)', () => {
   })
 
   it('takes the rank of the post filled', async () => {
-    // The own position of 10035 (PostType 9) has no rank; the post filled (PostType 7) is P3.
+    // The own position of 10035 (30) has no rank; the post filled (12) is P3.
     const a = await ready({ members: [{ eid: '10035', isLeader: true, actingPositionCode: '12' }] })
     expect((await ho.post(url(`/${a.id}/submit`), {})).status).toBe(200)
     const got = (await ho.get(url(`/${a.id}`))).body.data.members[0]

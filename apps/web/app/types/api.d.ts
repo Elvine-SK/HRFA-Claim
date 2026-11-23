@@ -9703,7 +9703,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** HRM PostType to rank map */
+        /** HRM position (PostID) to rank map */
         get: {
             parameters: {
                 query?: never;
@@ -9713,7 +9713,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description HRM PostType to rank map */
+                /** @description HRM position (PostID) to rank map */
                 200: {
                     headers: {
                         [name: string]: unknown;
@@ -9743,7 +9743,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/travel-master/rank-map/{postType}": {
+    "/api/v1/travel-master/rank-map/{postId}": {
         parameters: {
             query?: never;
             header?: never;
@@ -9751,13 +9751,13 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Map (or remap) an HRM PostType to a rank */
+        /** Map (or remap) an HRM position to a rank */
         put: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    postType: number | null;
+                    postId: number | null;
                 };
                 cookie?: never;
             };
@@ -9805,16 +9805,25 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
+                /** @description HRM is unavailable */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         post?: never;
-        /** Unmap an HRM PostType */
+        /** Unmap an HRM position */
         delete: {
             parameters: {
                 query?: never;
                 header?: never;
                 path: {
-                    postType: number | null;
+                    postId: number | null;
                 };
                 cookie?: never;
             };
@@ -9861,14 +9870,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/travel-master/post-types": {
+    "/api/v1/travel-master/positions": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** HRM PostTypes with sample position names and their rank */
+        /** Active HRM positions with their PostType and rank */
         get: {
             parameters: {
                 query?: never;
@@ -9878,14 +9887,14 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description PostTypes */
+                /** @description Positions */
                 200: {
                     headers: {
                         [name: string]: unknown;
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["TravelHrmPostType"][];
+                            data: components["schemas"]["TravelHrmPositionRank"][];
                         };
                     };
                 };
@@ -14306,16 +14315,18 @@ export interface components {
         TravelRankMap: {
             /** Format: uuid */
             id: string;
-            postType: number;
+            postId: number;
             rankCode: string;
             version: number;
         };
         TravelRankMapInput: {
             rankCode: string;
         };
-        TravelHrmPostType: {
-            postType: number;
-            postNames: string[];
+        TravelHrmPositionRank: {
+            postId: number;
+            name: string;
+            nameEn: string | null;
+            postType: number | null;
             mapped: string | null;
         };
         TravelCountry: {

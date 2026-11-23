@@ -35,7 +35,7 @@ export const SEED_RANKS: { code: (typeof RANK_CODES)[number]; nameLo: string; na
   { code: 'P9', nameLo: 'ພະນັກງານວິຊາການເອກລົງມາ', nameEn: 'Officer and below' },
 ]
 
-/** HRM PostType to rank (spec §5). The other PostTypes wait for the business's answer (ຂ1). */
+/** HRM PostType to rank (spec §5), seeded by 202610220110; 202611230100 replaced the PostType map with a PostID map. */
 export const SEED_RANK_MAP: { postType: number; rankCode: string }[] = [{ postType: 7, rankCode: 'P3' }]
 
 export const SEED_ZONES: { code: string; kind: string; currency: string; nameLo: string; nameEn: string }[] = [

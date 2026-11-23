@@ -3680,7 +3680,7 @@
             "type": "string",
             "format": "uuid"
           },
-          "postType": {
+          "postId": {
             "type": "integer"
           },
           "rankCode": {
@@ -3692,7 +3692,7 @@
         },
         "required": [
           "id",
-          "postType",
+          "postId",
           "rankCode",
           "version"
         ]
@@ -3711,17 +3711,26 @@
         ],
         "additionalProperties": false
       },
-      "TravelHrmPostType": {
+      "TravelHrmPositionRank": {
         "type": "object",
         "properties": {
-          "postType": {
+          "postId": {
             "type": "integer"
           },
-          "postNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
+          "name": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "postType": {
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "mapped": {
             "type": [
@@ -3731,8 +3740,10 @@
           }
         },
         "required": [
+          "postId",
+          "name",
+          "nameEn",
           "postType",
-          "postNames",
           "mapped"
         ]
       },
@@ -18160,10 +18171,10 @@
         "tags": [
           "Travel master"
         ],
-        "summary": "HRM PostType to rank map",
+        "summary": "HRM position (PostID) to rank map",
         "responses": {
           "200": {
-            "description": "HRM PostType to rank map",
+            "description": "HRM position (PostID) to rank map",
             "content": {
               "application/json": {
                 "schema": {
@@ -18196,12 +18207,12 @@
         }
       }
     },
-    "/api/v1/travel-master/rank-map/{postType}": {
+    "/api/v1/travel-master/rank-map/{postId}": {
       "put": {
         "tags": [
           "Travel master"
         ],
-        "summary": "Map (or remap) an HRM PostType to a rank",
+        "summary": "Map (or remap) an HRM position to a rank",
         "parameters": [
           {
             "schema": {
@@ -18210,10 +18221,10 @@
                 "null"
               ],
               "minimum": 0,
-              "maximum": 1000000
+              "maximum": 999999999
             },
             "required": false,
-            "name": "postType",
+            "name": "postId",
             "in": "path"
           }
         ],
@@ -18275,6 +18286,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "HRM is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
           }
         }
       },
@@ -18282,7 +18303,7 @@
         "tags": [
           "Travel master"
         ],
-        "summary": "Unmap an HRM PostType",
+        "summary": "Unmap an HRM position",
         "parameters": [
           {
             "schema": {
@@ -18291,10 +18312,10 @@
                 "null"
               ],
               "minimum": 0,
-              "maximum": 1000000
+              "maximum": 999999999
             },
             "required": false,
-            "name": "postType",
+            "name": "postId",
             "in": "path"
           }
         ],
@@ -18335,15 +18356,15 @@
         }
       }
     },
-    "/api/v1/travel-master/post-types": {
+    "/api/v1/travel-master/positions": {
       "get": {
         "tags": [
           "Travel master"
         ],
-        "summary": "HRM PostTypes with sample position names and their rank",
+        "summary": "Active HRM positions with their PostType and rank",
         "responses": {
           "200": {
-            "description": "PostTypes",
+            "description": "Positions",
             "content": {
               "application/json": {
                 "schema": {
@@ -18352,7 +18373,7 @@
                     "data": {
                       "type": "array",
                       "items": {
-                        "$ref": "#/components/schemas/TravelHrmPostType"
+                        "$ref": "#/components/schemas/TravelHrmPositionRank"
                       }
                     }
                   },

@@ -5,7 +5,7 @@ import { activeAccount } from '../hrm/accounts.ts'
 import { findEmployee } from '../hrm/employees.ts'
 import { findDistrict, findProvince } from '../hrm/geography.ts'
 import { findPosition } from '../hrm/positions.ts'
-import { countryByIso2, rankForPostType } from '../travel-master/lookups.ts'
+import { countryByIso2, rankForPosition } from '../travel-master/lookups.ts'
 import { daysInclusive, yearOf } from '../../shared/dates.ts'
 import { appDb, type AgreementMembersTable, type AgreementsTable } from '../../shared/db.ts'
 import { formatDocNo, parseDocNo, parseRef, type DocNo } from './doc-no.ts'
@@ -120,7 +120,8 @@ export async function snapshotMember(m: MemberInput, from: string, to: string, n
   const acting = m.actingPositionCode ? await findPosition(m.actingPositionCode) : null
   if (m.actingPositionCode && !acting)
     errors.push(invalid(at('actingPositionCode'), 'agreements.unknown_position', 'This HRM position does not exist'))
-  const postType = acting ? acting.postType : employee.postType
+  // The rank follows the position filled: the acting post when there is one, otherwise the own position.
+  const rankPost = acting ? acting.code : employee.positionCode
   const [lak, usd] = await Promise.all([activeAccount(m.eid, 'LAK'), activeAccount(m.eid, 'USD')])
   const snapshot: Snapshot = {
     eid: m.eid,
@@ -144,7 +145,7 @@ export async function snapshotMember(m: MemberInput, from: string, to: string, n
     positionName: employee.positionName,
     postType: employee.postType,
     actingPositionName: acting?.name ?? null,
-    rankCode: postType === null ? null : await rankForPostType(postType),
+    rankCode: rankPost && /^\d{1,9}$/.test(rankPost) ? await rankForPosition(Number(rankPost)) : null,
     accountLak: lak?.accountNo ?? null,
     accountUsd: usd?.accountNo ?? null,
   }
@@ -473,7 +474,13 @@ export async function prepareSubmission(id: string): Promise<void> {
   for (const [n, m] of fresh.entries()) {
     const at = (field: string) => `members.${n}.${field}`
     if (!m.rankCode)
-      errors.push(invalid(at('eid'), 'agreements.rank_unmapped', `PostType ${m.postType ?? '-'} has no rank yet`))
+      errors.push(
+        invalid(
+          at('eid'),
+          'agreements.rank_unmapped',
+          `Position ${m.actingPositionCode ?? m.positionCode ?? '-'} has no rank yet`,
+        ),
+      )
     const missing = (field: 'accountLak' | 'accountUsd', ccy: string) =>
       errors.push(invalid(at(field), 'agreements.account_missing', `No ${ccy} account in HRM`))
     if (!overseas && !m.accountLak) missing('accountLak', 'LAK')
