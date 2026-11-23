@@ -127,7 +127,9 @@ export const settlementsModule = defineModule({
     'settlements.due_today': {},
     'settlements.overdue': {},
   },
-  jobs: [{ name: REMINDER_JOB, maxAttempts: 1, handler: async () => ({ sent: await sendReminders(ctx()) }) }],
+  // Retried on failure (a dropped DB connection, for one): safe, because each reminder row is unique per
+  // (agreement, kind, occurrence) and is written with its notification in one transaction.
+  jobs: [{ name: REMINDER_JOB, maxAttempts: 3, handler: async () => ({ sent: await sendReminders(ctx()) }) }],
   // Hourly: a day's reminders go out within the hour after midnight HRM time, and a restart loses at most an hour.
   recurringJobs: [{ name: REMINDER_JOB, job: REMINDER_JOB, every: '1h' }],
   auditActions: [
