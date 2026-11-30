@@ -168,6 +168,51 @@
         "returned": "Returned by the holder",
         "excess": "Overspent, paid to the holder"
       }
+    },
+    "review": {
+      "title": "Review and confirm",
+      "line": "Check each section, correct it on its page, then confirm it. A change voids the confirmations.",
+      "rowCount": "{n} rows",
+      "show": "Show data",
+      "hide": "Hide data",
+      "edit": "Correct",
+      "confirm": "Confirm",
+      "confirmed": "Confirmed",
+      "confirmedBy": "Confirmed by:",
+      "changed": "Data changed since the last confirmation: check it again and confirm.",
+      "before": "Before the change:",
+      "col": {
+        "item": "Item",
+        "kind": "Type",
+        "from": "From",
+        "to": "To",
+        "case": "Case",
+        "zoneKind": "Zone type"
+      },
+      "comments": "Comments",
+      "noComments": "No comments yet. Tell the developers what is wrong or missing.",
+      "commentPlaceholder": "What needs to change? (for example: OE1 P3 daily should be 150)",
+      "send": "Send",
+      "markDone": "Done",
+      "reopen": "Reopen",
+      "doneBy": "Done by {name}",
+      "general": "General comments",
+      "generalLine": "Master data that is missing, or anything not about one section below",
+      "generalPlaceholder": "What is missing or needed? (for example: no rate for visa fees)",
+      "openCount": "{n} open",
+      "search": "Search…",
+      "shown": "{n} of {total} rows",
+      "clearFilters": "Clear filters",
+      "noMatch": "No row matches the filters",
+      "clickToEdit": "Click to correct this row",
+      "quickEditWarning": "Quick correction: saved straight away, even for data in effect or read only on its own page. Every change is logged.",
+      "glPickHint": "Pick from the GL accounts, or type a GL number to search",
+      "addGl": "Add GL account \"{gl}\"",
+      "newGl": "New GL account (added to the GL accounts list)",
+      "memberNoGl": "This entry posts to the member own account: it has no GL account.",
+      "addRow": "Add row",
+      "addRowHint": "New row: saved straight away, without the rules of its own page.",
+      "exportJson": "Export JSON"
     }
   },
   "agreements": {
@@ -699,5 +744,16 @@
     "name": "HRFA-Claim",
     "shortName": "HRFA",
     "slogan": "Travel agreements, payments and settlements"
+  },
+  "hrmLogin": {
+    "title": "Sign in with HRM",
+    "subtitle": "Use your Weblocal user or EID and your HRM password",
+    "userId": "User",
+    "userIdHint": "Weblocal user or EID",
+    "userIdRequired": "Enter your Weblocal user or EID",
+    "password": "Password",
+    "passwordRequired": "Enter your password",
+    "submit": "Sign in",
+    "adminLink": "Administrator sign-in"
   }
 }

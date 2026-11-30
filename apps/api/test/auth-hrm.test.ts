@@ -239,6 +239,39 @@ describe.skipIf(!dbTestsEnabled)('auth-hrm logout sync', () => {
     expect(await runWithContext(SYSTEM_CONTEXT, () => syncHrmSessions(sessions))).toBe(1)
     expect(await runWithContext(SYSTEM_CONTEXT, () => sessions.isActive(id))).toBe(false)
   })
+
+  it('keeps a password session when the user is not in tb_current_login', async () => {
+    // TEMPORARY (hrm-password-login): HRM's login API does not write tb_current_login.
+    const sessions = platform.ctx.services.get(AUTH).sessions
+    const portal = await sessionFor('10002')
+    const password = await sessionFor('10002')
+    await runWithContext(SYSTEM_CONTEXT, () =>
+      currentDb()
+        .insertInto('hrmPasswordSessions' as never)
+        .values({ sessionId: uuidBin(password), eid: '10002', createdAt: new Date() } as never)
+        .execute(),
+    )
+    expect(await runWithContext(SYSTEM_CONTEXT, () => syncHrmSessions(sessions))).toBe(1)
+    expect(await runWithContext(SYSTEM_CONTEXT, () => sessions.isActive(portal))).toBe(false)
+    expect(await runWithContext(SYSTEM_CONTEXT, () => sessions.isActive(password))).toBe(true)
+    // A user with only a password session is left alone.
+    expect(await runWithContext(SYSTEM_CONTEXT, () => syncHrmSessions(sessions))).toBe(0)
+    expect(await runWithContext(SYSTEM_CONTEXT, () => sessions.isActive(password))).toBe(true)
+  })
+
+  it('ends a password session when the employee is no longer selectable in HRM', async () => {
+    // 10003 is deleted in HRM: a password session must not outlive that either.
+    const sessions = platform.ctx.services.get(AUTH).sessions
+    const password = await sessionFor('10003')
+    await runWithContext(SYSTEM_CONTEXT, () =>
+      currentDb()
+        .insertInto('hrmPasswordSessions' as never)
+        .values({ sessionId: uuidBin(password), eid: '10003', createdAt: new Date() } as never)
+        .execute(),
+    )
+    expect(await runWithContext(SYSTEM_CONTEXT, () => syncHrmSessions(sessions))).toBe(1)
+    expect(await runWithContext(SYSTEM_CONTEXT, () => sessions.isActive(password))).toBe(false)
+  })
 })
 
 describe.skipIf(!dbTestsEnabled)('auth-hrm sign-in with HRM down', () => {

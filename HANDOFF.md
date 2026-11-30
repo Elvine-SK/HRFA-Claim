@@ -10,6 +10,10 @@ PDF forms 1–6 and the carried fixes. Since then: print fixes, the three approv
 and a profile card in the sidebar ("After plan 6"). Platform: copied files at 1.1.0, linked packages at 1.3.0
 (see "Approach").
 Next: plan 7 (the transit form of regulation 4.7, once the business supplies its layout: question 13).
+**Reminder: the master data review page (`/master/review`, 2026-11-30) is temporary; remove it before go-live (see
+"TEMPORARY: master data review").**
+**Reminder: the HRM password login (`/auth/hrm-login`, 2026-11-30) is temporary; remove it once the HRM portal
+sign-in is live (see "TEMPORARY: HRM password login").**
 
 ## Start here
 
@@ -276,6 +280,82 @@ Reviews: a security review of the sign-in (0 Critical, 5 Important, all fixed) a
   set-up steps in [`docs/deploy-testing.md`](docs/deploy-testing.md) are gone. Test: `test/shipped-workflows.test.ts`.
 - Profile card (`6811a1c`): `components/MyProfileCard.vue` in the sidebar (`layouts/default.vue`), strings in en
   and lo. No test (web only), not reviewed.
+
+## TEMPORARY: HRM password login — remove once the HRM portal sign-in is live
+
+Added 2026-11-30 so staff can sign in before the HRM portal handoff (ຂ5) is live. Design and plan:
+`docs/superpowers/specs/2026-11-30-hrm-password-login-design.md`, `docs/superpowers/plans/2026-11-30-hrm-password-login.md`.
+
+What it is:
+- Page `/auth/hrm-login`: Weblocal user or EID + HRM password. `POST /auth/hrm/password` (module
+  `apps/api/src/modules/hrm-password-login/`) sends `{ userId, pwd: MD5(password) }` to `HRM_AUTH_API_URL` (HRM's
+  **production** login; off when unset), then signs in like the portal handoff: `findEmployee(eid)` in the HRM
+  database (an EID missing from the test HRM copy is refused), `ensureHrmUser`, session cookie. Rate limits: 10
+  tries per user id and 300 per IP every 10 minutes. Audit `auth.hrm.login` / `auth.hrm.failed` with
+  `method: "password"` (no user id or password in the failure details).
+- Its sessions are listed in `hrm_password_sessions`; the logout sync (`auth-hrm/logout-sync.ts`, marked
+  TEMPORARY) does not check them against `tb_current_login` (HRM's login API does not write it) but still ends
+  them when the employee is no longer selectable in HRM; otherwise they end on idle/absolute expiry or sign-out.
+  The sync now revokes session by session (`sessions.revoke`) instead of all of a user's sessions.
+- Every password sign-in grants the role `master_reviewer` ("Master data reviewer", permission
+  `travel_master.manage`, migration `202611300400`): **every staff member who signs in this way can check and edit
+  the travel master data** (review page and `/master` pages). An administrator can edit or empty that role.
+- To make it the login page: `HRM_LOGIN_URL=<web origin>/auth/hrm-login`.
+
+To remove it:
+1. Add a migration to `hrm-password-login/migrations.ts` that drops `hrm_password_sessions` and deletes the role
+   `master_reviewer` (its `user_roles` and `role_permissions` rows first); run `pnpm migrate` on
+   every database; then delete the module folder, its line in `apps/api/src/modules/index.ts`, and
+   `hrmPasswordConfigSchema` in `apps/api/src/app.ts`.
+2. In `auth-hrm/logout-sync.ts`, remove the TEMPORARY `password` column and its handling (keeping the
+   session-by-session revoke is fine), and the TEMPORARY test in `test/auth-hrm.test.ts`.
+3. Delete `apps/api/test/auth-hrm-password.test.ts`, `apps/web/app/pages/auth/hrm-login.vue`, `apps/web/app/middleware/hrm-login.global.ts` (sends sign-out and the platform sign-in to `/auth/hrm-login`), the `hrmLogin` keys
+   in `app.en.json` / `app.lo.json`, and the `HRM_AUTH_*` lines in `.env` / `.env.example`.
+4. Set `HRM_LOGIN_URL` back to HRM's login page; `pnpm run openapi`, `api:types`, typecheck and tests.
+
+## TEMPORARY: master data review — remove before go-live
+
+Added 2026-11-30 so HR, FA and the auditor can check the travel master data, correct it on the `/master` pages,
+confirm each section, and leave comments for the developers. **It is throwaway: remove it once the master data is
+signed off, and in any case before go-live.** Read the open comments first (section and "general") and act on them.
+
+What it is:
+- Page `/master/review` (side menu "Review and confirm", workspace group; also a card on `/master`), permission
+  `travel_master.manage`.
+- One "👍 Confirm" per section, stamped with the user and time. A vote holds the SHA-256 of the section's data as
+  the voter saw it; when the data changes the old votes stop counting and the section shows "Data changed".
+  Nothing in `travel-master` was changed for this.
+- Comments per section and a "General comments" card (missing data, anything else); anyone marks one done, only
+  the author deletes.
+- Quick correction: click a row, edit it in a dialog (`PATCH /master-review/{section}/rows/{key}`,
+  `master-review/edit.ts`). **It skips the `/master` page rules on purpose**: rate, flat-rate and band sets already
+  in effect, GL accounts and posting entries are all editable there. Each save is audited
+  (`master_review.row_edited`, before and after values). Before go-live, check the audit log for these edits.
+  Posting entries pick their GL from the GL accounts list; a GL not in it can be added there
+  (`POST /master-review/gl-accounts`, audited `master_review.row_created`).
+- "Add row" on every section (`POST /master-review/{section}/rows`, audited `master_review.row_created`). Rank map,
+  countries and border routes go through the travel-master create functions (HRM position check, history); rate,
+  flat-rate and band rows and posting entries are inserted one row at a time **without the set rules** (a set may
+  end up incomplete, e.g. a rate set missing ranks). Check the sets before go-live.
+- "Export JSON" button (`GET /master-review/export`, permission `master_review.export`: no role holds it, a super
+  administrator has it). One file with every section's table (all columns, ids and stamps), hash, votes and
+  comments, plus the general comments. **Export it before removing the review**: it is the input for moving the
+  checked data and the open requests into the app.
+
+To remove it:
+1. Add a migration to `apps/api/src/modules/master-review/migrations.ts` that drops `master_review_votes` and
+   `master_review_comments`, run `pnpm migrate` on every database (dev, test server), then delete the module folder
+   and its line in `apps/api/src/modules/index.ts`. Never edit the two migrations that already ran.
+   (Or keep the folder with only that drop migration until every database has run it, then delete it.)
+2. Delete `apps/api/test/master-review.test.ts`.
+3. Web: delete `apps/web/app/pages/master/review.vue`, `apps/web/app/components/master/ReviewComments.vue` and
+   `apps/web/app/components/master/ReviewRowEditor.vue`,
+   the `review` card in `apps/web/app/pages/master/index.vue`, and the `master.review` keys in
+   `apps/web/i18n/locales/app.en.json` and `app.lo.json`.
+4. `pnpm run openapi`, then `cd apps/web && pnpm run api:types`; `pnpm run typecheck` and the tests.
+
+Keep (not part of the review): the country flags (`CountryFlag.vue`, `flagIcon()`, `@iconify-json/flagpack`), used
+on `/master/countries` and in the agreement country picker.
 
 ## Approach: app first, platform later
 

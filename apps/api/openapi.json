@@ -3532,6 +3532,25 @@
           "postType"
         ]
       },
+      "HrmPasswordSignIn": {
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 256
+          }
+        },
+        "required": [
+          "userId",
+          "password"
+        ]
+      },
       "TravelRank": {
         "type": "object",
         "properties": {
@@ -6717,6 +6736,269 @@
         },
         "required": [
           "version"
+        ]
+      },
+      "MasterReviewSection": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "edit": {
+            "type": "string"
+          },
+          "editable": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "creatable": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "column": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": [
+                    "array",
+                    "null"
+                  ],
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "column",
+                "options"
+              ]
+            }
+          },
+          "hash": {
+            "type": "string"
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "votes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "at"
+              ]
+            }
+          },
+          "staleVotes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "userId",
+                "name",
+                "at"
+              ]
+            }
+          },
+          "changed": {
+            "type": "boolean"
+          },
+          "votedByMe": {
+            "type": "boolean"
+          },
+          "comments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "body": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string"
+                },
+                "mine": {
+                  "type": "boolean"
+                },
+                "resolved": {
+                  "type": "boolean"
+                },
+                "resolvedBy": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "body",
+                "at",
+                "mine",
+                "resolved",
+                "resolvedBy"
+              ]
+            }
+          }
+        },
+        "required": [
+          "key",
+          "edit",
+          "editable",
+          "creatable",
+          "hash",
+          "columns",
+          "rows",
+          "votes",
+          "staleVotes",
+          "changed",
+          "votedByMe",
+          "comments"
+        ]
+      },
+      "MasterReviewVoteInput": {
+        "type": "object",
+        "properties": {
+          "hash": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "required": [
+          "hash"
+        ]
+      },
+      "MasterReviewRowEdit": {
+        "type": "object",
+        "properties": {
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "values"
+        ]
+      },
+      "MasterReviewGlAccountInput": {
+        "type": "object",
+        "properties": {
+          "gl": {
+            "type": "string"
+          },
+          "seq": {
+            "type": "string"
+          },
+          "nameLo": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "gl",
+          "seq",
+          "nameLo",
+          "nameEn"
+        ]
+      },
+      "MasterReviewCommentInput": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "body"
+        ]
+      },
+      "MasterReviewCommentResolve": {
+        "type": "object",
+        "properties": {
+          "resolved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "resolved"
         ]
       },
       "PlatformManifest": {
@@ -17963,6 +18245,69 @@
         }
       }
     },
+    "/api/v1/auth/hrm/password": {
+      "post": {
+        "tags": [
+          "HRM sign-in"
+        ],
+        "summary": "Sign in with the Weblocal user or EID and the HRM password (temporary)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HrmPasswordSignIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Signed in; the session cookie is set"
+          },
+          "400": {
+            "description": "Malformed request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "HRM is unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/travel-master/ranks": {
       "get": {
         "tags": [
@@ -22383,6 +22728,728 @@
           },
           "401": {
             "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/export": {
+      "get": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Everything the review collected, as one JSON file (for the migration into the app)",
+        "responses": {
+          "200": {
+            "description": "The export, as a JSON attachment",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review": {
+      "get": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "All master data sections with their confirmations",
+        "responses": {
+          "200": {
+            "description": "Sections",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "sections": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/MasterReviewSection"
+                          }
+                        },
+                        "general": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "body": {
+                                "type": "string"
+                              },
+                              "at": {
+                                "type": "string"
+                              },
+                              "mine": {
+                                "type": "boolean"
+                              },
+                              "resolved": {
+                                "type": "boolean"
+                              },
+                              "resolvedBy": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "body",
+                              "at",
+                              "mine",
+                              "resolved",
+                              "resolvedBy"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "sections",
+                        "general"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/{section}/vote": {
+      "post": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Confirm a section as it is now",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rankMap",
+                "countries",
+                "borderRoutes",
+                "rates",
+                "flatRates",
+                "advanceBands",
+                "glAccounts",
+                "postingEntries"
+              ]
+            },
+            "required": true,
+            "name": "section",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterReviewVoteInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Confirmed"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Take back my confirmation of a section",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rankMap",
+                "countries",
+                "borderRoutes",
+                "rates",
+                "flatRates",
+                "advanceBands",
+                "glAccounts",
+                "postingEntries"
+              ]
+            },
+            "required": true,
+            "name": "section",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Taken back"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/{section}/rows/{key}": {
+      "patch": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Quick correction of one row (temporary; skips the /master page rules, audited)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rankMap",
+                "countries",
+                "borderRoutes",
+                "rates",
+                "flatRates",
+                "advanceBands",
+                "glAccounts",
+                "postingEntries"
+              ]
+            },
+            "required": true,
+            "name": "section",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "key",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterReviewRowEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Saved"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/gl-accounts": {
+      "post": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Add a GL account (temporary; audited)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterReviewGlAccountInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Added"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/{section}/rows": {
+      "post": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Add a row to a section (temporary; skips the /master set rules, audited)",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rankMap",
+                "countries",
+                "borderRoutes",
+                "rates",
+                "flatRates",
+                "advanceBands",
+                "glAccounts",
+                "postingEntries"
+              ]
+            },
+            "required": true,
+            "name": "section",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterReviewRowEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Added"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/{section}/comments": {
+      "post": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Leave a comment for the developers on a section, or \"general\" for missing data and anything else",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "rankMap",
+                "countries",
+                "borderRoutes",
+                "rates",
+                "flatRates",
+                "advanceBands",
+                "glAccounts",
+                "postingEntries",
+                "general"
+              ]
+            },
+            "required": true,
+            "name": "section",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterReviewCommentInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Added"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/master-review/comments/{id}": {
+      "patch": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Mark a comment done, or open it again",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MasterReviewCommentResolve"
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Updated"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Master review"
+        ],
+        "summary": "Delete my comment",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "401": {
+            "description": "Not authenticated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/json": {
                 "schema": {
