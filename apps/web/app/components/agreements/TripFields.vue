@@ -86,7 +86,14 @@ const countrySearch = d.countrySearch
         value-key="value"
         ignore-filter
         class="w-full"
-      />
+      >
+        <template #leading>
+          <CountryFlag v-if="form.countryIso2" :code="form.countryIso2" />
+        </template>
+        <template #item-leading="{ item }">
+          <CountryFlag :code="item.value" />
+        </template>
+      </USelectMenu>
     </UFormField>
 
     <template v-if="form.formType === 'border'">

@@ -143,7 +143,10 @@ export function useAgreementDraft(agreement?: Agreement, formType?: FormType) {
     staleTime: 60_000,
   })
   const countryItems = computed(() => [
-    ...(countries.data.value ?? []).map((c) => ({ label: `${localName(c)} (${c.iso2} · ${c.zoneCode})`, value: c.iso2 })),
+    ...(countries.data.value ?? []).map((c) => ({
+      label: `${localName(c)} (${c.iso2} · ${c.zoneCode})`,
+      value: c.iso2,
+    })),
     ...(state.countryIso2 && !countries.data.value?.some((c) => c.iso2 === state.countryIso2)
       ? [{ label: state.countryIso2, value: state.countryIso2 }]
       : []),

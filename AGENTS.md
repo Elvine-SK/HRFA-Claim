@@ -43,3 +43,5 @@ pnpm run openapi        # after changing routes; then: cd apps/web && pnpm run a
   a platform package the app's manifest lacks (no `nelv` command adds new web template dependencies). Add only
   that package, in the same `link:` or version form as its neighbours, then `pnpm install`. Done once for
   `@elvine-sk/platform-auth-handoff` in `apps/web` with 1.1.0 (reported to the platform team).
+- Second exception, agreed by the team: `@iconify-json/flagpack` (MIT) in `apps/web` dependencies, added with
+  `pnpm add`, for country flags (`<CountryFlag>`, `flagIcon()`). Nuxt Icon serves it from the app, no CDN.

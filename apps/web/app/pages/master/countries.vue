@@ -97,7 +97,14 @@ async function save() {
         :caption="t('master.countries.title')"
         @select="onSelect"
         @retry="countries.refetch()"
-      />
+      >
+        <template #cell-iso2="{ row }">
+          <span class="inline-flex items-center gap-2">
+            <CountryFlag :code="row.iso2" size="l" />
+            <span class="font-mono">{{ row.iso2 }}</span>
+          </span>
+        </template>
+      </PlatformDataTable>
     </UCard>
 
     <UModal v-model:open="open" :title="editing ? t('master.countries.edit') : t('master.countries.add')">

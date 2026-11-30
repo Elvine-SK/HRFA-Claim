@@ -62,6 +62,9 @@ export function isLockedFlatRate(key: string, effectiveFrom: string): boolean {
   return key === 'fuel_price' ? effectiveFrom < today : effectiveFrom <= today
 }
 
+/** The Flagpack icon of a country (`i-flagpack-la`); every ISO code of the seeded countries has one. */
+export const flagIcon = (iso2: string) => `i-flagpack-${iso2.toLowerCase()}`
+
 /** The name of a reference row in the language of the screen. */
 export function useLocalName() {
   const { locale } = useI18n()
