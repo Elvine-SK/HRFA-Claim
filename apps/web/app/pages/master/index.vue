@@ -11,6 +11,8 @@ const pages = [
   { id: 'advanceBands', to: '/master/advance-bands', icon: 'i-lucide-wallet' },
   { id: 'glAccounts', to: '/master/gl-accounts', icon: 'i-lucide-book-open' },
   { id: 'postingEntries', to: '/master/posting-entries', icon: 'i-lucide-arrow-left-right' },
+  // Temporary: confirmation of all sections by HR, FA and the auditor.
+  { id: 'review', to: '/master/review', icon: 'i-lucide-list-checks' },
 ]
 </script>
 
