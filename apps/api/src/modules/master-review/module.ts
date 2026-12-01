@@ -54,7 +54,7 @@ const RowEditBody = z
 const SectionSchema = z
   .object({
     key: z.string(),
-    edit: z.string(),
+    edit: z.string().nullable(),
     editable: z.array(z.string()),
     creatable: z.array(z.object({ column: z.string(), options: z.array(z.string()).nullable() })),
     hash: z.string(),

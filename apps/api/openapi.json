@@ -3348,6 +3348,12 @@
           "eid": {
             "type": "string"
           },
+          "titleLao": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "nameLao": {
             "type": [
               "string",
@@ -3375,6 +3381,7 @@
         },
         "required": [
           "eid",
+          "titleLao",
           "nameLao",
           "snameLao",
           "branchCode",
@@ -3386,6 +3393,12 @@
         "properties": {
           "eid": {
             "type": "string"
+          },
+          "titleLao": {
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "nameLao": {
             "type": "string"
@@ -3471,6 +3484,7 @@
         },
         "required": [
           "eid",
+          "titleLao",
           "nameLao",
           "snameLao",
           "nameEng",
@@ -4558,6 +4572,12 @@
               "null"
             ]
           },
+          "titleLao": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "nameLao": {
             "type": "string"
           },
@@ -4648,6 +4668,7 @@
           "hostMeals",
           "privateCarKm",
           "actingPositionCode",
+          "titleLao",
           "nameLao",
           "snameLao",
           "nameEng",
@@ -5517,6 +5538,12 @@
           "eid": {
             "type": "string"
           },
+          "titleLao": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "nameLao": {
             "type": "string"
           },
@@ -5589,6 +5616,7 @@
         },
         "required": [
           "eid",
+          "titleLao",
           "nameLao",
           "snameLao",
           "nameEng",
@@ -6745,7 +6773,10 @@
             "type": "string"
           },
           "edit": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "editable": {
             "type": "array",
@@ -22900,6 +22931,7 @@
               "type": "string",
               "enum": [
                 "rankMap",
+                "zones",
                 "countries",
                 "borderRoutes",
                 "rates",
@@ -22981,6 +23013,7 @@
               "type": "string",
               "enum": [
                 "rankMap",
+                "zones",
                 "countries",
                 "borderRoutes",
                 "rates",
@@ -23044,6 +23077,7 @@
               "type": "string",
               "enum": [
                 "rankMap",
+                "zones",
                 "countries",
                 "borderRoutes",
                 "rates",
@@ -23200,6 +23234,7 @@
               "type": "string",
               "enum": [
                 "rankMap",
+                "zones",
                 "countries",
                 "borderRoutes",
                 "rates",
@@ -23283,6 +23318,7 @@
               "type": "string",
               "enum": [
                 "rankMap",
+                "zones",
                 "countries",
                 "borderRoutes",
                 "rates",

@@ -1,6 +1,6 @@
 import { requireUser } from '@elvine-sk/platform-auth'
 import { AppError } from '@elvine-sk/platform-core'
-import { paginate } from '@elvine-sk/platform-db'
+import { paginate, sql } from '@elvine-sk/platform-db'
 import {
   createRoute,
   dataOf,
@@ -51,6 +51,8 @@ export function hrmRoutes(api: ApiRouter, ctx: ModuleContext) {
       const query = listQueryFrom(c, employeeOptionFields, { defaultSort: [{ field: 'eid', dir: 'asc' }] })
       const qb = selectableEmployees().select([
         'hrmEmployee.eid',
+        // HRM stores the title with a trailing space.
+        sql<string | null>`NULLIF(TRIM(hrm_employee.TITLE_ID), '')`.as('titleLao'),
         'hrmEmployee.nameLao',
         'hrmEmployee.snameLao',
         'hrmEmployee.branchCode',

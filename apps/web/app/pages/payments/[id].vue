@@ -194,7 +194,7 @@ async function onPosted() {
           <template #header>
             <div class="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <span class="font-medium">{{ m.nameLao }} {{ m.snameLao }}</span>
+                <span class="font-medium">{{ laoName(m) }}</span>
                 <span class="mono ms-2 text-sm text-[var(--ui-text-muted)]">{{ m.eid }}</span>
                 <UBadge v-if="m.rankCode" class="ms-2" color="neutral" variant="subtle">{{ m.rankCode }}</UBadge>
               </div>
@@ -208,7 +208,7 @@ async function onPosted() {
               </div>
             </div>
           </template>
-          <MasterTable :caption="`${m.eid} ${m.nameLao}`">
+          <MasterTable :caption="`${m.eid} ${laoName(m)}`">
             <thead>
               <tr>
                 <th>{{ t('payments.item.component') }}</th>

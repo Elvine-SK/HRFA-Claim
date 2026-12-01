@@ -337,6 +337,11 @@ What it is:
   countries and border routes go through the travel-master create functions (HRM position check, history); rate,
   flat-rate and band rows and posting entries are inserted one row at a time **without the set rules** (a set may
   end up incomplete, e.g. a rate set missing ranks). Check the sets before go-live.
+- Zones (`travel_zones`) have no `/master` page: the review is the only place to edit them (names, type,
+  currency; the code is the key other tables use and stays) or add one (next sort order). A new zone gets no
+  countries or rates by itself, and the code still names the six seeded zones in `ZoneCode`
+  (`travel-master/lookups.ts`) and the country lists of `travel-master/countries.ts`: carry any zone change from
+  the review into the app before go-live. Changing a zone's type or currency changes how its trips are paid.
 - "Export JSON" button (`GET /master-review/export`, permission `master_review.export`: no role holds it, a super
   administrator has it). One file with every section's table (all columns, ids and stamps), hash, votes and
   comments, plus the general comments. **Export it before removing the review**: it is the input for moving the

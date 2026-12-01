@@ -194,7 +194,7 @@ const mayEdit = computed(() => isDraft.value && access.canSome('agreement.create
             <tbody>
               <tr v-for="m in a.members" :key="m.id">
                 <td class="mono">{{ m.eid }}</td>
-                <td>{{ m.nameLao }} {{ m.snameLao }}</td>
+                <td>{{ laoName(m) }}</td>
                 <td>
                   {{ m.positionName ?? '—' }}
                   <span v-if="m.actingPositionName" class="block text-sm text-[var(--ui-text-muted)]">{{

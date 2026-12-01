@@ -29,6 +29,7 @@ describe.skipIf(!dbTestsEnabled)('hrm read layer', () => {
     const e = await findEmployee('10001')
     expect(e).toEqual({
       eid: '10001',
+      titleLao: 'ທ້າວ',
       nameLao: 'ສົມພອນ',
       snameLao: 'ແກ້ວມະນີ',
       nameEng: 'Somphone',
@@ -87,7 +88,9 @@ describe.skipIf(!dbTestsEnabled)('hrm read layer', () => {
     const res = await reader.get(`${API}/hrm/employees?q=1000&pageSize=100`)
     expect(res.status, JSON.stringify(res.body)).toBe(200)
     expect(res.body.data.map((e: { eid: string }) => e.eid)).toEqual(['10001', '10002'])
-    expect(Object.keys(res.body.data[0]).sort()).toEqual(['branchCode', 'eid', 'nameLao', 'positionName', 'snameLao'])
+    expect(Object.keys(res.body.data[0]).sort()).toEqual(['branchCode', 'eid', 'nameLao', 'positionName', 'snameLao', 'titleLao'])
+    expect(res.body.data[0].titleLao).toBe('ທ້າວ')
+    expect(res.body.data[1].titleLao).toBeNull()
     expect(res.body.meta.pageSize).toBe(20)
   })
 

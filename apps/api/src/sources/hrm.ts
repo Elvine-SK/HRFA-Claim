@@ -10,6 +10,8 @@
 
 export interface HrmEmployeeTable {
   eid: string | null
+  /** The Lao title as text (ທ່ານ, ທ່ານ ນ., ທ້າວ, ນາງ), with a trailing space; not an id despite the name. */
+  titleId: string | null
   nameLao: string | null
   snameLao: string | null
   nameEng: string | null

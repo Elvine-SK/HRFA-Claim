@@ -162,6 +162,41 @@ describe.skipIf(!dbTestsEnabled)('master review (temporary)', () => {
     })
   })
 
+  it('edits and adds zones', async () => {
+    const zones = await section(reviewer, 'zones')
+    expect(zones.editable).toEqual(['nameLo', 'nameEn', 'kind', 'currency'])
+    expect(zones.creatable).toContainEqual({ column: 'kind', options: ['domestic', 'border', 'overseas'] })
+    expect(zones.creatable).toContainEqual({ column: 'currency', options: ['LAK', 'USD'] })
+    const oe2 = zones.rows.find((r: { code: string }) => r.code === 'OE2')
+    expect(oe2._key).toBe('OE2')
+
+    const url = `${API}/master-review/zones/rows/OE2`
+    const saved = await reviewer.patch(url, { values: { nameEn: 'Europe group 2 (fixed)' } })
+    expect(saved.status, JSON.stringify(saved.body)).toBe(204)
+    expect((await section(reviewer, 'zones')).rows.find((r: { code: string }) => r.code === 'OE2').nameEn).toBe(
+      'Europe group 2 (fixed)',
+    )
+    expect((await reviewer.patch(url, { values: { kind: 'moon' } })).status).toBe(422)
+    expect((await reviewer.patch(url, { values: { currency: 'EUR' } })).status).toBe(422)
+    // The code is the key other tables point at: not editable.
+    expect((await reviewer.patch(url, { values: { code: 'OE3' } })).status).toBe(422)
+
+    const add = (values: Record<string, unknown>) => reviewer.post(`${API}/master-review/zones/rows`, { values })
+    const zone = { code: 'oz9', kind: 'overseas', currency: 'USD', nameLo: 'ທົດສອບ', nameEn: 'Test zone' }
+    const created = await add(zone)
+    expect(created.status, JSON.stringify(created.body)).toBe(204)
+    const row = (await section(reviewer, 'zones')).rows.find((r: { code: string }) => r.code === 'OZ9')
+    expect(row).toMatchObject({ kind: 'overseas', currency: 'USD', nameEn: 'Test zone' })
+    expect(row.sortOrder).toBeGreaterThan(6)
+    // The same code twice is refused.
+    expect((await add(zone)).status).toBe(422)
+
+    await runWithContext(SYSTEM_CONTEXT, async () => {
+      await currentDb().deleteFrom('travelZones').where('code', '=', 'OZ9').execute()
+      await currentDb().updateTable('travelZones').set({ nameEn: 'Europe group 2' }).where('code', '=', 'OE2').execute()
+    })
+  })
+
   it('refuses a user without travel_master.manage', async () => {
     const outsider = (await userWith(platform, admin)).client
     expect((await outsider.get(`${API}/master-review`)).status).toBe(403)
@@ -177,7 +212,7 @@ describe.skipIf(!dbTestsEnabled)('master review (temporary)', () => {
     const res = await admin.get(`${API}/master-review/export`)
     expect(res.status, JSON.stringify(res.body)).toBe(200)
     expect(res.headers.get('content-disposition')).toMatch(/attachment/)
-    expect(Object.keys(res.body.sections)).toHaveLength(8)
+    expect(Object.keys(res.body.sections)).toHaveLength(9)
     expect(res.body.sections.countries.rows[0]).toHaveProperty('id')
     expect(res.body.sections.glAccounts.table).toBe('travelGlAccounts')
     expect(res.body).toHaveProperty('generalComments')

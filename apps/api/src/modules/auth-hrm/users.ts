@@ -3,6 +3,7 @@ import { createdStamp, currentDb, inTransaction, sql, uuidBin } from '@elvine-sk
 import { findEmployee, type HrmEmployee } from '../hrm/employees.ts'
 import { hrmError } from './handoff.ts'
 import { EMPLOYEE_ROLE_KEY } from './migrations.ts'
+import { laoName } from '../../shared/names.ts'
 
 /** The platform user linked to an EID, if any. */
 export async function linkedUserId(eid: string): Promise<string | null> {
@@ -28,16 +29,26 @@ export async function employeeOfUser(userId: string): Promise<HrmEmployee | null
 
 /**
  * The platform user of an HRM employee, created on first use: username = EID, no e-mail, no password, no MFA
- * (HRM's login is the gate), and the `employee` role (ຂ8). Also used to create approvers who have not signed in yet.
+ * (HRM's login is the gate), and the `employee` role (ຂ8). Called on every sign-in: an existing user's display
+ * name is reset to the HRM title and name.
  */
 export async function ensureHrmUser(
-  employee: Pick<HrmEmployee, 'eid' | 'nameLao' | 'snameLao'>,
+  employee: Pick<HrmEmployee, 'eid' | 'nameLao' | 'snameLao'> & { titleLao?: string | null },
 ): Promise<{ userId: string; created: boolean }> {
   return inTransaction(async () => {
+    const displayName = laoName(employee).slice(0, 128) || employee.eid
     const existing = await linkedUserId(employee.eid)
-    if (existing) return { userId: existing, created: false }
+    if (existing) {
+      // HRM is the source of the name: every sign-in brings it back to the HRM title and name.
+      await currentDb()
+        .updateTable('users')
+        .set({ displayName, updatedAt: now() })
+        .where('id', '=', uuidBin(existing))
+        .where('displayName', '<>', displayName)
+        .execute()
+      return { userId: existing, created: false }
+    }
     const id = uuidv7()
-    const displayName = `${employee.nameLao} ${employee.snameLao}`.trim().slice(0, 128) || employee.eid
     await currentDb()
       .insertInto('users')
       .values({ ...createdStamp(id), username: employee.eid, email: null, displayName, status: 'active' })

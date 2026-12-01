@@ -37,9 +37,9 @@ async function lookUp() {
   member.value.name = undefined
   if (!/^\d{5}$/.test(eid)) return
   try {
-    const e = (await api<DataResponse<{ nameLao: string; snameLao: string; positionName: string | null }>>(`/hrm/employees/${eid}`))
+    const e = (await api<DataResponse<{ titleLao: string | null; nameLao: string; snameLao: string; positionName: string | null }>>(`/hrm/employees/${eid}`))
       .data
-    member.value.name = `${e.nameLao} ${e.snameLao}${e.positionName ? ` · ${e.positionName}` : ''}`
+    member.value.name = `${laoName(e)}${e.positionName ? ` · ${e.positionName}` : ''}`
   } catch {
     member.value.name = t('agreements.form.notFound')
   }

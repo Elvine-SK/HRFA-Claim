@@ -54,6 +54,7 @@ const withName = (code: string, name: string | undefined) => (name ? `${code} ·
 // Columns of each section in the order of its own page; `position` and `glName` are added from the lookups.
 const ORDER: Record<string, string[]> = {
   rankMap: ['postId', 'position', 'rankCode'],
+  zones: ['code', 'nameLo', 'nameEn', 'kind', 'currency'],
   countries: ['iso2', 'nameLo', 'nameEn', 'zoneCode'],
   borderRoutes: ['nameLo', 'nameEn', 'active'],
   rates: ['zoneCode', 'rankCode', 'effectiveFrom', 'daily', 'accommodation', 'personal'],
@@ -66,6 +67,7 @@ const VIRTUAL = new Set(['position', 'glName'])
 // Rows sorted by the leading columns, numbers by value (PostID 2 before 10).
 const SORT_BY: Record<string, string[]> = {
   rankMap: ['rankCode', 'postId'],
+  zones: ['sortOrder'],
   countries: ['iso2'],
   rates: ['zoneCode', 'rankCode', 'effectiveFrom'],
   flatRates: ['key', 'effectiveFrom'],
@@ -116,6 +118,8 @@ const HEADERS: Record<string, string> = {
   position: 'master.rankMap.position',
   glName: 'master.postingEntries.glName',
   key: 'master.review.col.item',
+  code: 'master.review.col.code',
+  currency: 'master.review.col.currency',
   kind: 'master.review.col.kind',
   minCount: 'master.review.col.from',
   maxCount: 'master.review.col.to',
@@ -129,6 +133,7 @@ const HEADERS: Record<string, string> = {
 }
 // Internal ordering only: nothing for a reviewer to check.
 const HIDDEN = new Set(['sortOrder'])
+const ZONE_KINDS = new Set(['domestic', 'border', 'overseas'])
 const AMOUNTS = new Set(['daily', 'accommodation', 'personal', 'amount'])
 
 const columnsOf = (s: Section) => {
@@ -149,7 +154,8 @@ function cell(c: string, value: unknown, row: Record<string, unknown>): string {
   const v = String(value)
   if (c === 'active') return value ? t('master.borderRoutes.active') : t('master.borderRoutes.inactive')
   if (c === 'key') return t(`master.flatRates.keys.${v}`)
-  if (c === 'kind') return t(`master.advanceBands.kinds.${v}`)
+  // `kind` of a zone (domestic, border, overseas) or of an advance band (domestic_days, group_size).
+  if (c === 'kind') return t(ZONE_KINDS.has(v) ? `master.postingEntries.kind.${v}` : `master.advanceBands.kinds.${v}`)
   if (c === 'caseKey') return t(`master.postingEntries.case.${v}`)
   if (c === 'zoneKind') return t(`master.postingEntries.kind.${v}`)
   if (c === 'component') return t(`master.postingEntries.components.${v}`)
@@ -192,6 +198,7 @@ const PICK_COLUMNS = new Set([
   'effectiveFrom',
   'key',
   'kind',
+  'currency',
   'caseKey',
   'zoneKind',
   'component',
@@ -291,7 +298,7 @@ function filteredRows(s: Section) {
                 @click="open[s.key] = true"
               />
               <UButton size="sm" variant="outline" icon="i-lucide-plus" :label="t('master.review.addRow')" @click="startEdit(s, null)" />
-              <UButton size="sm" variant="outline" icon="i-lucide-pencil" :label="t('master.review.edit')" :to="s.edit" />
+              <UButton v-if="s.edit" size="sm" variant="outline" icon="i-lucide-pencil" :label="t('master.review.edit')" :to="s.edit" />
               <UButton
                 size="sm"
                 :variant="s.votedByMe ? 'solid' : 'outline'"

@@ -5,6 +5,8 @@ import '../../sources/hrm.ts'
 /** An HRM employee as the app sees one: names, organisation and position, joined from HRM's code tables. */
 export interface HrmEmployee {
   eid: string
+  /** ທ່ານ, ທ່ານ ນ., ທ້າວ or ນາງ; null when HRM has none. */
+  titleLao: string | null
   nameLao: string
   snameLao: string
   nameEng: string | null
@@ -48,6 +50,7 @@ export async function findEmployee(eid: string): Promise<HrmEmployee | null> {
   const row = await selectableEmployees()
     .select([
       'hrmEmployee.eid',
+      'hrmEmployee.titleId',
       'hrmEmployee.nameLao',
       'hrmEmployee.snameLao',
       'hrmEmployee.nameEng',
@@ -67,9 +70,11 @@ export async function findEmployee(eid: string): Promise<HrmEmployee | null> {
     .where('hrmEmployee.eid', '=', eid)
     .executeTakeFirst()
   if (!row) return null
+  const { titleId, ...rest } = row
   return {
-    ...row,
+    ...rest,
     eid: row.eid!,
+    titleLao: titleId?.trim() || null,
     nameLao: row.nameLao ?? '',
     snameLao: row.snameLao ?? '',
     branchCode: row.branchCode ?? '888010',

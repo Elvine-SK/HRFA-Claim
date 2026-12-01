@@ -4,6 +4,7 @@ definePageMeta({ title: 'hrm.me.title' })
 /** `GET /hrm/me`: the signed-in user as an HRM employee. */
 interface HrmEmployee {
   eid: string
+  titleLao: string | null
   nameLao: string
   snameLao: string
   nameEng: string | null
@@ -24,7 +25,7 @@ const items = computed(() => {
   const e = me.data.value
   return [
     { label: t('hrm.me.eid'), value: e?.eid },
-    { label: t('hrm.me.nameLao'), value: e && join(e.nameLao, e.snameLao) },
+    { label: t('hrm.me.nameLao'), value: e && (laoName(e) || null) },
     { label: t('hrm.me.nameEng'), value: e && join(e.nameEng, e.snameEng) },
     { label: t('hrm.me.position'), value: e?.positionName },
     { label: t('hrm.me.department'), value: e?.departmentName },

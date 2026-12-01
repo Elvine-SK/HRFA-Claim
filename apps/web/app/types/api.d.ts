@@ -13609,7 +13609,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    section: "rankMap" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
+                    section: "rankMap" | "zones" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
                 };
                 cookie?: never;
             };
@@ -13670,7 +13670,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    section: "rankMap" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
+                    section: "rankMap" | "zones" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
                 };
                 cookie?: never;
             };
@@ -13736,7 +13736,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    section: "rankMap" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
+                    section: "rankMap" | "zones" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
                     key: string;
                 };
                 cookie?: never;
@@ -13883,7 +13883,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    section: "rankMap" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
+                    section: "rankMap" | "zones" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries";
                 };
                 cookie?: never;
             };
@@ -13959,7 +13959,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    section: "rankMap" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries" | "general";
+                    section: "rankMap" | "zones" | "countries" | "borderRoutes" | "rates" | "flatRates" | "advanceBands" | "glAccounts" | "postingEntries" | "general";
                 };
                 cookie?: never;
             };
@@ -14981,6 +14981,7 @@ export interface components {
         };
         HrmEmployeeOption: {
             eid: string;
+            titleLao: string | null;
             nameLao: string | null;
             snameLao: string | null;
             branchCode: string | null;
@@ -14988,6 +14989,7 @@ export interface components {
         };
         HrmEmployee: {
             eid: string;
+            titleLao: string | null;
             nameLao: string;
             snameLao: string;
             nameEng: string | null;
@@ -15245,6 +15247,7 @@ export interface components {
             hostMeals: number;
             privateCarKm: number | null;
             actingPositionCode: string | null;
+            titleLao: string | null;
             nameLao: string;
             snameLao: string;
             nameEng: string | null;
@@ -15447,6 +15450,7 @@ export interface components {
         };
         PaymentMember: {
             eid: string;
+            titleLao: string | null;
             nameLao: string;
             snameLao: string;
             nameEng: string | null;
@@ -15756,7 +15760,7 @@ export interface components {
         };
         MasterReviewSection: {
             key: string;
-            edit: string;
+            edit: string | null;
             editable: string[];
             creatable: {
                 column: string;

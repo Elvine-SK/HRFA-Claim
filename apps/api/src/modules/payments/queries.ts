@@ -383,6 +383,7 @@ export async function loadPayment(id: string, lang: string) {
     ...toListItem(row, lang),
     members: members.map((m) => ({
       eid: m.eid,
+      titleLao: m.titleLao,
       nameLao: m.nameLao,
       snameLao: m.snameLao,
       nameEng: m.nameEng,

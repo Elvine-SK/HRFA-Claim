@@ -41,6 +41,7 @@ export const PaymentItemSchema = z
 export const PaymentMemberSchema = z
   .object({
     eid: z.string(),
+    titleLao: z.string().nullable(),
     nameLao: z.string(),
     snameLao: z.string(),
     nameEng: z.string().nullable(),

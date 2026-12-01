@@ -1,6 +1,7 @@
 import { currentDb, sql, uuidBin } from '@elvine-sk/platform-db'
 import { appDb } from '../../shared/db.ts'
 import { employeeOfUser } from '../auth-hrm/users.ts'
+import { laoName } from '../../shared/names.ts'
 
 /** Who signed one box of a printed form, and when (`dd/mm/yyyy`, HRM time). */
 export interface Signer {
@@ -31,7 +32,7 @@ export function dmy(date: string): string {
 /** The Lao name of the HRM employee linked to the user, else the user's display name. */
 async function nameOf(userId: string): Promise<string> {
   const employee = await employeeOfUser(userId)
-  if (employee) return `${employee.nameLao} ${employee.snameLao}`
+  if (employee) return laoName(employee)
   const user = await appDb().selectFrom('users').select('displayName').where('id', '=', uuidBin(userId)).executeTakeFirst()
   return user?.displayName ?? ''
 }

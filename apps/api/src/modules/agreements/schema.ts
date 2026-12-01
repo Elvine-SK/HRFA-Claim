@@ -91,6 +91,7 @@ export const MemberSchema = z
     hostMeals: z.number().int(),
     privateCarKm: z.number().int().nullable(),
     actingPositionCode: z.string().nullable(),
+    titleLao: z.string().nullable(),
     nameLao: z.string(),
     snameLao: z.string(),
     nameEng: z.string().nullable(),

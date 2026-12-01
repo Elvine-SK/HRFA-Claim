@@ -7,6 +7,7 @@ import type { CaseKind, ExpenseType } from '../settlements/types.ts'
 import { groupAmount } from '../travel-master/money.ts'
 import { CANCELLED, DRAFT, type Block, type PrintModel } from './pdf.ts'
 import { dmy, type Signers } from './signers.ts'
+import { laoName } from '../../shared/names.ts'
 
 /** The four cases of the "Advance Status" line, in the sheet's order. */
 const CASES: [CaseKind, string][] = [
@@ -48,7 +49,7 @@ export function settlementPrintModel(input: {
   const { settlement: s, lines, totals, agreement: a, members, place, signers } = input
   const overseas = s.zoneKind === 'overseas'
   const holder = members.find((m) => m.eid === s.holderEid)
-  const holderName = holder ? `${holder.nameLao} ${holder.snameLao}` : s.holderEid
+  const holderName = holder ? laoName(holder) : s.holderEid
   const money = (amount: string) => groupAmount(amount)
   const blocks: Block[] = [
     {

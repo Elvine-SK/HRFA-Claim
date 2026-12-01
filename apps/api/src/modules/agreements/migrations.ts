@@ -205,4 +205,10 @@ export const agreementsMigrations: MigrationSet = {
       }
     },
   },
+  // The member's HRM title (ທ່ານ, ທ່ານ ນ., ທ້າວ, ນາງ), part of the snapshot; filled on the next save or submission.
+  '202612010100_agreement_members_title': {
+    async up(db: Kysely<any>) {
+      await db.schema.alterTable('agreement_members').addColumn('title_lao', sql`varchar(50)`).execute()
+    },
+  },
 }

@@ -134,6 +134,7 @@ export async function snapshotMember(m: MemberInput, from: string, to: string, n
     hostMeals: m.hostMeals,
     privateCarKm: m.privateCarKm,
     actingPositionCode: acting ? acting.code : null,
+    titleLao: employee.titleLao,
     nameLao: employee.nameLao,
     snameLao: employee.snameLao,
     nameEng: employee.nameEng,

@@ -245,3 +245,7 @@ INSERT INTO tb_app_handoff (code_hash, eid, created_at, expires_at) VALUES
   (SHA2('expired-10001', 256), '10001', '2000-01-01 00:00:00', '2000-01-01 00:01:00'),
   (SHA2('soon-10001', 256), '10001', NOW(), NOW() + INTERVAL 5 MINUTE),
   (SHA2('past-10001', 256), '10001', NOW() - INTERVAL 2 MINUTE, NOW() - INTERVAL 1 MINUTE);
+
+-- Titles as HRM stores them: the Lao text itself, with a trailing space (ທ່ານ, ທ່ານ ນ., ທ້າວ, ນາງ).
+UPDATE hrm_employee SET TITLE_ID = 'ທ້າວ ' WHERE EID = '10001';
+UPDATE hrm_employee SET TITLE_ID = 'ທ່ານ ນ. ' WHERE EID = '10011';

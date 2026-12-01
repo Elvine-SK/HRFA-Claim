@@ -123,6 +123,7 @@ export interface AgreementMembersTable {
   hostMeals: number
   privateCarKm: number | null
   actingPositionCode: string | null
+  titleLao: string | null
   nameLao: string
   snameLao: string
   nameEng: string | null

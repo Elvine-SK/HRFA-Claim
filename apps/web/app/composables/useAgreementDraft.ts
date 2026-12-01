@@ -93,7 +93,7 @@ export function useAgreementDraft(agreement?: Agreement, formType?: FormType) {
     privateCarKm: m.privateCarKm,
     actingPositionCode: m.actingPositionCode,
     actingPositionName: m.actingPositionName,
-    name: `${m.nameLao} ${m.snameLao}${m.positionName ? ` · ${m.positionName}` : ''}`,
+    name: `${laoName(m)}${m.positionName ? ` · ${m.positionName}` : ''}`,
   })) ?? [{ ...blank(), isLeader: true }]
 
   // Members still on the old header dates follow a change of the header dates.

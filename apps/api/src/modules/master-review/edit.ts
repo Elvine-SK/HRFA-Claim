@@ -26,6 +26,8 @@ type Kind =
   | 'date'
   | 'iso2'
   | 'enum'
+  | 'zoneType'
+  | 'currency'
 
 /** The values of the `enum` columns, as the database checks and the payment code know them. */
 export const ENUMS: Record<string, string[]> = {
@@ -37,9 +39,16 @@ export const ENUMS: Record<string, string[]> = {
   accountKind: ['gl', 'member'],
 }
 
+/** Lists checked by kind, not by column name (a zone's `kind` is not an advance band's `kind`). */
+const KIND_LISTS: Partial<Record<Kind, string[]>> = {
+  zoneType: ['domestic', 'border', 'overseas'],
+  currency: ['LAK', 'USD'],
+}
+
 /** The columns a reviewer may change per section; keys and dates stay as they are. */
 export const EDITABLE: Record<SectionKey, Record<string, Kind>> = {
   rankMap: { rankCode: 'code' },
+  zones: { nameLo: 'text', nameEn: 'text', kind: 'zoneType', currency: 'currency' },
   countries: { nameLo: 'text', nameEn: 'text', zoneCode: 'code' },
   borderRoutes: { nameLo: 'text', nameEn: 'text', active: 'bool' },
   rates: { daily: 'amount', accommodation: 'amount', personal: 'amountOrNull' },
@@ -109,12 +118,16 @@ function parse(column: string, kind: Kind, value: unknown): string | number | bo
     case 'enum':
       if (typeof s !== 'string' || !ENUMS[column]?.includes(s)) throw invalid(column)
       return s
+    case 'zoneType':
+    case 'currency':
+      if (typeof s !== 'string' || !KIND_LISTS[kind]?.includes(s)) throw invalid(column)
+      return s
   }
 }
 
-/** The row key the review page sends back: the id, or `gl/seq` for GL accounts (no id column). */
+/** The row key the review page sends back: the id, `gl/seq` for GL accounts, the code for zones (no id column). */
 export const rowKeyOf = (section: SectionKey, row: Record<string, unknown>) =>
-  section === 'glAccounts' ? `${row.gl}/${row.seq}` : String(row.id)
+  section === 'glAccounts' ? `${row.gl}/${row.seq}` : section === 'zones' ? String(row.code) : String(row.id)
 
 export async function editRow(
   ctx: ModuleContext,
@@ -136,6 +149,7 @@ export async function editRow(
   const table = SECTIONS[section].table
   const db = currentDb() as any
   const where = (q: any) => {
+    if (section === 'zones') return q.where('code', '=', key)
     if (section !== 'glAccounts') return q.where('id', '=', uuidBin(key))
     const [gl, seq] = key.split('/')
     return q.where('gl', '=', gl ?? '').where('seq', '=', seq ?? '')
@@ -211,6 +225,7 @@ export async function createGlAccount(
 /** The columns asked for a new row, per section, in form order. */
 export const CREATABLE: Record<SectionKey, Record<string, Kind>> = {
   rankMap: { postId: 'int', rankCode: 'code' },
+  zones: { code: 'code', kind: 'zoneType', currency: 'currency', nameLo: 'text', nameEn: 'text' },
   countries: { iso2: 'iso2', nameLo: 'text', nameEn: 'text', zoneCode: 'code' },
   borderRoutes: { nameLo: 'text', nameEn: 'text' },
   rates: {
@@ -237,7 +252,10 @@ export const CREATABLE: Record<SectionKey, Record<string, Kind>> = {
 
 /** What the review page needs to draw the "Add row" form of a section. */
 export const creatableOf = (section: SectionKey) =>
-  Object.keys(CREATABLE[section]).map((column) => ({ column, options: ENUMS[column] ?? null }))
+  Object.entries(CREATABLE[section]).map(([column, kind]) => ({
+    column,
+    options: KIND_LISTS[kind] ?? (kind === 'enum' ? (ENUMS[column] ?? null) : null),
+  }))
 
 function dbRefusal(error: unknown): never {
   const code = (error as { code?: string }).code ?? ''
@@ -251,7 +269,7 @@ function dbRefusal(error: unknown): never {
 }
 
 /**
- * Add one row. The rank map, countries, border routes and GL accounts go through the functions of their own pages
+ * Add one row. Zones are inserted with the next sort order. The rank map, countries, border routes and GL accounts go through the functions of their own pages
  * (HRM position check, history); set rows (rates, flat rates, bands) and posting entries are inserted as given,
  * without the set rules of `/master`. Audited either way.
  */
@@ -295,6 +313,16 @@ export async function createRow(ctx: ModuleContext, section: SectionKey, values:
       const db = currentDb() as any
       const stamp = createdStamp(uuidv7())
       let extra: Record<string, unknown> = { id: stamp.id, createdAt: stamp.createdAt, createdBy: stamp.createdBy }
+      if (section === 'zones') {
+        // A new zone goes after the others in every zone list.
+        const last = await db
+          .selectFrom('travelZones')
+          .select((eb: any) => eb.fn.max('sortOrder').as('max'))
+          .executeTakeFirst()
+        await db.insertInto('travelZones').values({ ...row, sortOrder: Number(last?.max ?? 0) + 1 }).execute()
+        await audit(String(row.code))
+        return
+      }
       if (section === 'postingEntries') {
         const last = await db
           .selectFrom('travelPostingEntries')

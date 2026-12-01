@@ -7,6 +7,7 @@ import { findDistrict, findProvince } from '../hrm/geography.ts'
 import { countryByIso2, zoneOf, type ZoneCode } from '../travel-master/lookups.ts'
 import { CANCELLED, DRAFT, type Block, type PrintModel } from './pdf.ts'
 import { dmy, type Signers } from './signers.ts'
+import { laoName } from '../../shared/names.ts'
 
 /** The policy options as the paper form names them (spec §8, sheet "Policy Details"). */
 const POLICY: Record<AgreementRow['policyOption'], string> = {
@@ -116,7 +117,7 @@ export function agreementPrintModel(input: {
       rows: members.map((m, i) => [
         String(i + 1),
         m.eid,
-        `${m.nameLao} ${m.snameLao}`,
+        laoName(m),
         m.actingPositionName ? `${m.actingPositionName} (ວ່າການ)` : (m.positionName ?? ''),
         m.departmentName ?? '',
         m.rankCode ?? '',

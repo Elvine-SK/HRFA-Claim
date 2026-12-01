@@ -52,7 +52,7 @@ describe.skipIf(!dbTestsEnabled)('agreements (drafts)', () => {
       ['10010', 4, 4],
       ['10011', 4, 3],
     ])
-    expect(a.members[1]).toMatchObject({ nameLao: 'ພອນ', departureDate: '2026-11-02', returnDate: '2026-11-05' })
+    expect(a.members[1]).toMatchObject({ titleLao: 'ທ່ານ ນ.', nameLao: 'ພອນ', departureDate: '2026-11-02', returnDate: '2026-11-05' })
     const lo = await ho.request('GET', url(`/${a.id}`), undefined, { 'accept-language': 'lo' })
     expect(lo.body.data.docNo).toBe('0007.ທຄຕລ.888010.2026')
   })

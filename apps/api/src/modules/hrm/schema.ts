@@ -4,6 +4,7 @@ import { z } from '@elvine-sk/platform-server'
 export const HrmEmployeeSchema = z
   .object({
     eid: z.string(),
+    titleLao: z.string().nullable(),
     nameLao: z.string(),
     snameLao: z.string(),
     nameEng: z.string().nullable(),
@@ -26,6 +27,7 @@ export const HrmEmployeeSchema = z
 export const HrmEmployeeOptionSchema = z
   .object({
     eid: z.string(),
+    titleLao: z.string().nullable(),
     nameLao: z.string().nullable(),
     snameLao: z.string().nullable(),
     branchCode: z.string().nullable(),

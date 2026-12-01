@@ -67,6 +67,10 @@
       "mappedOnly": "Mapped only",
       "none": "No position matches"
     },
+    "zones": {
+      "title": "Zones",
+      "line": "Travel zones: name, type and currency of payment"
+    },
     "countries": {
       "title": "Countries",
       "line": "Countries, their names and travel zone",
@@ -187,7 +191,9 @@
         "from": "From",
         "to": "To",
         "case": "Case",
-        "zoneKind": "Zone type"
+        "zoneKind": "Zone type",
+        "code": "Code",
+        "currency": "Currency"
       },
       "comments": "Comments",
       "noComments": "No comments yet. Tell the developers what is wrong or missing.",

@@ -33,7 +33,7 @@ describe.skipIf(!dbTestsEnabled)('auth-hrm sign-in', () => {
     expect(session.body.data).toMatchObject({ authenticated: true, state: 'active' })
     const me = await client.get(`${API}/hrm/me`)
     expect(me.status).toBe(200)
-    expect(me.body.data).toMatchObject({ eid: '10001', nameLao: 'ສົມພອນ', branchCode: '888010' })
+    expect(me.body.data).toMatchObject({ eid: '10001', titleLao: 'ທ້າວ', nameLao: 'ສົມພອນ', branchCode: '888010' })
   })
 
   it('creates the user once: no password, no e-mail, username = EID, employee role', async () => {
@@ -75,6 +75,20 @@ describe.skipIf(!dbTestsEnabled)('auth-hrm sign-in', () => {
       currentDb().selectFrom('hrmUserLinks').select('userId').where('eid', '=', '10001').execute(),
     )
     expect(links).toHaveLength(1)
+  })
+
+  it('a later sign-in brings the display name back to the HRM title and name', async () => {
+    const name = await runWithContext(SYSTEM_CONTEXT, async () => {
+      const { ensureHrmUser } = await import('../src/modules/auth-hrm/users.ts')
+      const { findEmployee } = await import('../src/modules/hrm/employees.ts')
+      const link = await currentDb().selectFrom('hrmUserLinks').select('userId').where('eid', '=', '10001').executeTakeFirstOrThrow()
+      await currentDb().updateTable('users').set({ displayName: 'Old name' }).where('id', '=', uuidBin(link.userId)).execute()
+      const { created } = await ensureHrmUser((await findEmployee('10001'))!)
+      expect(created).toBe(false)
+      return (await currentDb().selectFrom('users').select('displayName').where('id', '=', uuidBin(link.userId)).executeTakeFirstOrThrow())
+        .displayName
+    })
+    expect(name).toBe('ທ້າວ ສົມພອນ ແກ້ວມະນີ')
   })
 
   it.each([

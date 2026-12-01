@@ -5,6 +5,7 @@ import { toIso } from '@elvine-sk/platform-server'
 import type { AppTables } from '../../shared/db.ts'
 import { employeeOfUser } from '../auth-hrm/users.ts'
 import { creatableOf, EDITABLE, rowKeyOf } from './edit.ts'
+import { laoName } from '../../shared/names.ts'
 
 interface MasterReviewVotesTable {
   id: string
@@ -34,6 +35,8 @@ const db = () =>
 /** The sections of `/master`, in the order of its cards, with the table each one reads. */
 export const SECTIONS = {
   rankMap: { table: 'travelRankMap', edit: '/master/rank-map' },
+  // No page of its own on /master: zones are corrected here only.
+  zones: { table: 'travelZones', edit: null },
   countries: { table: 'travelCountries', edit: '/master/countries' },
   borderRoutes: { table: 'travelBorderRoutes', edit: '/master/border-routes' },
   rates: { table: 'travelRates', edit: '/master/rates' },
@@ -107,7 +110,7 @@ export async function reviewExport(me: string) {
 /** The Lao name of the HRM employee linked to the user, else the user's display name. */
 async function nameOf(userId: string): Promise<string> {
   const employee = await employeeOfUser(userId).catch(() => null)
-  if (employee) return `${employee.nameLao} ${employee.snameLao}`
+  if (employee) return laoName(employee)
   const user = await db().selectFrom('users').select('displayName').where('id', '=', uuidBin(userId)).executeTakeFirst()
   return user?.displayName ?? ''
 }

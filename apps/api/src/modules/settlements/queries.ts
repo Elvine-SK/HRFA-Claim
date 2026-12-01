@@ -14,6 +14,7 @@ import type { SettlementLineInputSchema } from './schema.ts'
 import { LineError, settledAmountOf, totalsOf, type Totals } from './totals.ts'
 import type { CaseKind, ExpenseType, SettlementStatus } from './types.ts'
 import type { z } from '@elvine-sk/platform-server'
+import { laoName } from '../../shared/names.ts'
 
 /** Working days after the return date by which the settlement is due (ກ20). */
 export const DUE_WORKING_DAYS = 5
@@ -352,7 +353,7 @@ export function candidatesOf(members: MemberRow[], filerEid: string): MemberRow[
   return members.filter((m) => (m.isLeader || m.isDeputy) && m.eid !== filerEid).sort((a, b) => Number(b.isLeader) - Number(a.isLeader))
 }
 
-export const memberName = (m: MemberRow) => `${m.nameLao} ${m.snameLao}`
+export const memberName = (m: MemberRow) => laoName(m)
 
 // Presentation
 
@@ -429,6 +430,7 @@ export const dueAgreementRows = () =>
       'a.travelTo',
       'a.branchCode',
       'm.eid as holderEid',
+      'm.titleLao',
       'm.nameLao',
       'm.snameLao',
       's.id as settlementId',
@@ -467,6 +469,7 @@ export interface OverdueRow {
   travelTo: string
   branchCode: string
   holderEid: string
+  titleLao: string | null
   nameLao: string
   snameLao: string
   settlementId: string | null
@@ -486,7 +489,7 @@ export async function overdueOf(rows: OverdueRow[], lang: string) {
     dueDate: addWorkingDays(r.travelTo, DUE_WORKING_DAYS, holidays),
     branchCode: r.branchCode,
     holderEid: r.holderEid,
-    holderName: `${r.nameLao} ${r.snameLao}`,
+    holderName: laoName(r),
     settlementId: r.settlementId,
   }))
 }
