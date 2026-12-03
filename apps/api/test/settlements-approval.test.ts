@@ -215,6 +215,39 @@ describe.skipIf(!dbTestsEnabled)('settlements (submit and approval chain)', () =
     expect(changed.some((c) => c.includes('leaderEid') && c.includes('10102'))).toBe(true)
   })
 
+  const cancelAgreement = async (agreementId: string) => {
+    const ag = (await hr.get(`${API}/agreements/${agreementId}`)).body.data
+    return hr.post(`${API}/agreements/${agreementId}/cancel`, { version: ag.version, reason: 'Trip dropped' })
+  }
+
+  it('cancelling the agreement voids a draft settlement', async () => {
+    const s = await drafted(holder)
+    const res = await cancelAgreement(s.agreementId)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect((await get(s.id)).status).toBe('void')
+  })
+
+  it('cancelling the agreement voids a settlement in approval and withdraws its request', async () => {
+    const s = await drafted(holder)
+    expect((await holder.post(url(`/${s.id}/submit`), { version: s.version, leaderEid: '10102' })).status).toBe(200)
+    const task = (await leader.get(`${API}/approval/inbox`)).body.data.find((i: any) => i.entityId === s.id)
+    expect(task, 'in the inbox').toBeTruthy()
+    const res = await cancelAgreement(s.agreementId)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect((await get(s.id)).status).toBe('void')
+    expect((await leader.get(`${API}/approval/inbox`)).body.data.map((i: any) => i.entityId)).not.toContain(s.id)
+    expect((await holder.get(`${API}/approval/requests/${task.requestId}`)).body.data.status).toBe('cancelled')
+  })
+
+  it('a withdrawn request takes the settlement back to draft', async () => {
+    const s = await drafted(holder)
+    expect((await holder.post(url(`/${s.id}/submit`), { version: s.version, leaderEid: '10102' })).status).toBe(200)
+    const task = (await leader.get(`${API}/approval/inbox`)).body.data.find((i: any) => i.entityId === s.id)
+    const res = await holder.post(`${API}/approval/requests/${task.requestId}/cancel`, { comment: 'Wrong receipt' })
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect((await get(s.id)).status).toBe('draft')
+  })
+
   it('refuses a submission by someone who is not a member', async () => {
     const s = await drafted(holder)
     // Finance reads the settlement, so the refusal says why (plan 6; it was 404 before).

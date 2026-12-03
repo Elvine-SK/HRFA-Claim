@@ -243,4 +243,17 @@ describe.skipIf(!dbTestsEnabled)('payments (batch, upload file, posted)', () => 
     // No reversal file: the file still downloads.
     expect((await download(finance, exported.batch.id)).status).toBe(200)
   })
+
+  it('cancel after posting marks it too', async () => {
+    const p = await approved()
+    const exported = (await finance.post(url(`/${p.id}/export`), { version: p.version })).body.data
+    const posted = await finance.post(url(`/${p.id}/posted`), { version: exported.version, coreRef: 'CORE-9' })
+    expect(posted.status, JSON.stringify(posted.body)).toBe(200)
+    const ag = (await hr.get(`${API}/agreements/${p.agreementId}`)).body.data
+    expect((await cancelAgreement(p.agreementId, ag.version)).status).toBe(200)
+    expect((await finance.get(url(`/${p.id}`))).body.data).toMatchObject({
+      status: 'cancelled_after_export',
+      coreRef: 'CORE-9',
+    })
+  })
 })

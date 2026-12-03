@@ -1,8 +1,10 @@
+import { runWithContext, SYSTEM_CONTEXT, uuidBin } from '@elvine-sk/platform-db'
 import { dbTestsEnabled } from '@elvine-sk/platform-db/testing'
 import type { PlatformApp } from '@elvine-sk/platform-server'
 import type { TestClient } from '@elvine-sk/platform-server/testing'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { appDb } from '../src/shared/db.ts'
 import { approve, approvedAgreement, createWorkflow, domesticBodies, roleIds } from './agreement-fixtures.ts'
 import { adminClient, API, bootApp, hrmClient } from './helpers.ts'
 
@@ -121,6 +123,99 @@ describe.skipIf(!dbTestsEnabled)('payments (submit and approval)', () => {
     const refused = await finance.post(url(`/${p.id}/submit`), {})
     expect([refused.status, refused.body.error.code]).toEqual([422, 'payments.nothing_to_pay'])
     expect((await get(p.id)).status).toBe('calculated')
+  })
+
+  /** The open approval request of a payment, from the section head's inbox. */
+  async function requestOf(paymentId: string): Promise<string> {
+    const inbox = await sectionHead.get(`${API}/approval/inbox`)
+    const task = inbox.body.data.find((i: any) => i.entityId === paymentId)
+    expect(task, 'in the inbox').toBeTruthy()
+    return task.requestId
+  }
+
+  const cancelAgreement = async (agreementId: string) => {
+    const ag = (await hr.get(`${API}/agreements/${agreementId}`)).body.data
+    return hr.post(`${API}/agreements/${agreementId}/cancel`, { version: ag.version, reason: 'Trip dropped' })
+  }
+
+  it('cancelling the agreement voids a calculated payment', async () => {
+    const p = await calculated()
+    const res = await cancelAgreement(p.agreementId)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect((await get(p.id)).status).toBe('void')
+  })
+
+  it('cancelling the agreement voids a payment in approval and withdraws its request', async () => {
+    const p = await calculated()
+    expect((await finance.post(url(`/${p.id}/submit`), {})).status).toBe(200)
+    const requestId = await requestOf(p.id)
+    const res = await cancelAgreement(p.agreementId)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect((await get(p.id)).status).toBe('void')
+    const inbox = await sectionHead.get(`${API}/approval/inbox`)
+    expect(inbox.body.data.map((i: any) => i.entityId)).not.toContain(p.id)
+    const request = await finance.get(`${API}/approval/requests/${requestId}`)
+    expect(request.body.data.status).toBe('cancelled')
+  })
+
+  it('cancelling the agreement leaves a void payment alone', async () => {
+    const p = await calculated()
+    expect((await finance.post(url(`/${p.id}/submit`), {})).status).toBe(200)
+    await approve(sectionHead, p.id, 'reject')
+    const voided = await get(p.id)
+    expect(voided.status).toBe('void')
+    const res = await cancelAgreement(p.agreementId)
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect(await get(p.id)).toMatchObject({ status: 'void', version: voided.version })
+  })
+
+  it('a withdrawn request voids the payment', async () => {
+    const p = await calculated()
+    expect((await finance.post(url(`/${p.id}/submit`), {})).status).toBe(200)
+    const requestId = await requestOf(p.id)
+    const res = await finance.post(`${API}/approval/requests/${requestId}/cancel`, { comment: 'Wrong trip' })
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect((await get(p.id)).status).toBe('void')
+  })
+
+  it('a resubmission through the approval route checks the bills again', async () => {
+    // 10 days: nights 8 and 9 take a bill.
+    const p = await calculated({ travelTo: '2026-11-11' })
+    const bills = [
+      { eid: '10073', night: 8, amount: '0' },
+      { eid: '10073', night: 9, amount: '0' },
+    ]
+    expect((await finance.put(url(`/${p.id}/bills`), { version: p.version, bills })).status).toBe(200)
+    expect((await finance.post(url(`/${p.id}/submit`), {})).status).toBe(200)
+    const requestId = await requestOf(p.id)
+    await approve(sectionHead, p.id, 'return')
+    const back = await get(p.id)
+    expect(back.status).toBe('calculated')
+    // The bills are cleared while it is back with Finance, then the request is resubmitted directly.
+    expect((await finance.put(url(`/${p.id}/bills`), { version: back.version, bills: [] })).status).toBe(200)
+    const refused = await finance.post(`${API}/approval/requests/${requestId}/resubmit`, {})
+    expect([refused.status, refused.body.error.code]).toEqual([422, 'payments.bills_missing'])
+    expect((await get(p.id)).status).toBe('calculated')
+  })
+
+  it('a recalculation that changes nothing still leaves a history row', async () => {
+    const p = await calculated()
+    const res = await finance.post(url(`/${p.id}/recalculate`), { version: p.version })
+    expect(res.status, JSON.stringify(res.body)).toBe(200)
+    expect(res.body.data.totals).toEqual(p.totals)
+    const rows = await runWithContext(SYSTEM_CONTEXT, () =>
+      appDb()
+        .selectFrom('recordHistory')
+        .select(['version', 'action'])
+        .where('entityType', '=', 'payment')
+        .where('entityId', '=', uuidBin(p.id))
+        .orderBy('version')
+        .execute(),
+    )
+    expect(rows.map((r) => [r.version, r.action])).toEqual([
+      [1, 'create'],
+      [2, 'update'],
+    ])
   })
 
   it('no approver', async () => {
