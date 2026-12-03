@@ -1,0 +1,67 @@
+# Local Docker run: the app on https://10.0.10.125:7117 (nginx gateway with a self-signed certificate, /api to the
+# API), the API alone on http://localhost:7118.
+# Build and start from the repository root:
+#   docker compose -f tooling/docker-local/compose.yaml up -d --build
+# Settings: apps/api/.env (database, HRM source, HRM login), then tooling/docker-local/.env (secrets, git-ignored).
+name: hr-fam-local
+
+services:
+  api:
+    build:
+      context: ../..
+      dockerfile: tooling/docker-local/Dockerfile
+      target: api
+      secrets: [npmrc]
+    env_file:
+      - ../../apps/api/.env
+      - .env
+    environment:
+      NODE_ENV: production
+      PORT: '3001'
+      # The address staff open; https://localhost:7117 works on this machine too.
+      APP_ORIGIN: https://10.0.10.125:7117
+      CORS_ORIGINS: https://localhost:7117
+      # The gateway's fixed address, so rate limits and the audit log see each browser's own IP.
+      TRUSTED_PROXIES: 172.31.77.10
+      FILES_DIR: /data/files
+      # Mail is not decided yet: messages go to the API log, as on the testing server.
+      MAIL_ALLOW_INSECURE_TRANSPORT: 'true'
+    volumes:
+      # The same uploads folder as `pnpm run dev:api`, which uses the same database.
+      - ../../apps/api/storage/files:/data/files
+    ports:
+      - '7118:3001'
+    networks: [app]
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ../..
+      dockerfile: tooling/docker-local/Dockerfile
+      target: web
+      secrets: [npmrc]
+    networks: [app]
+    restart: unless-stopped
+
+  gateway:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./certs:/etc/nginx/certs:ro
+    ports:
+      - '7117:443'
+    networks:
+      app:
+        ipv4_address: 172.31.77.10
+    depends_on: [api, web]
+    restart: unless-stopped
+
+networks:
+  app:
+    ipam:
+      config:
+        - subnet: 172.31.77.0/24
+
+secrets:
+  npmrc:
+    file: ${USERPROFILE:-~}/.npmrc
