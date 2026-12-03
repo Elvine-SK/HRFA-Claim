@@ -18,7 +18,8 @@ const daypart = computed(() => {
   return hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'
 })
 const today = computed(() => dayjs(now.value).format('dddd · D MMM YYYY'))
-const firstName = computed(() => session.user.value?.displayName.split(' ')[0] ?? '')
+// HRFA-Claim: the full display name (HRM title, name and surname); the first word alone was only the title.
+const firstName = computed(() => session.user.value?.displayName ?? '')
 const inboxCount = useInboxCount()
 const waiting = computed(() => inboxCount.data.value ?? 0)
 
