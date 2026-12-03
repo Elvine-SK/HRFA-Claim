@@ -489,29 +489,30 @@ Carry into plan 7 (struck where plan 6 did it):
 - The transit form (regulation 4.7, ກ9 item 3), when the business supplies its layout (question 13).
 - Plan 6 calls to confirm: the reminder days, the PDF signature boxes, the Lao wording of the case labels 2–4 on
   forms 5–6 (cell B5 of the sheet is cut off), and that the Attach File line of forms 1–4 always ticks ຂໍ້ຕົກລົງ.
-- Still open from plan 5: draft cancel and a real request cancel untested; the role migration of plan 5 is not
-  idempotent; editor and overdue items are done (plan 6).
+- Plan 5 items: all closed (2026-12-03). Draft cancel, cancel in approval with a real request, and a withdrawn
+  request are tested (`settlements-approval.test.ts`); editor and overdue items were done in plan 6. The role
+  migration (`202611020200_settlements_create`) stays as it is: it has run, so it is not edited, and making its
+  role inserts rerunnable would not make it rerunnable (its `CREATE TABLE` steps fail first after a partial run).
 
-Carried from plan 4 (still open unless struck):
+Carried from plan 4: all closed (2026-12-03), except as noted.
 
-- Deferred minors of plan 4, grouped:
-  - Calculation: `compareAmounts` in the meal cap can throw before the `amount_too_large` guard (unreachable with real
-    rates); `signedCents` repeats `toCents` parsing and belongs in `money.ts`; a capped meal deduction's basis does not
-    say "capped" and the fuel row's rate × count differs from its amount; the per-item `amount_too_large` path names
-    the departure date; `CALC_MESSAGES` repeats the English strings of `module.ts`, and field-error details are
-    English only; a no-op recalculate bumps the version without a history row; `GET /payments/{id}` reads the payment
-    twice; a missing zone in `rates.ts` throws a plain `Error` (500).
-  - Posting lines: a negative GL total reports `amount_too_large`; a null GL or SEQ, or an unknown GL, writes a
-    malformed account or empty NAME; REMARK gets a double space when a part is empty or the agreement has no leader; a
-    payment netting to zero (items that cancel out, not an empty payment) still exports; the batch insert has an audit entry but no `writeHistory` row.
-  - Cancel and approval: the cancel listener closes over the setup context (use the module `ctx()` accessor); the
-    cancel paths from `in_approval`, `calculated` and `posted`, the no-op, and a listener error rolling back are
-    untested, as are the bills re-check on `onStatusChange('pending')` and cancelled to void.
-  - Web: no leader, holder or account markers in the checking table; "posted" uses its own modal, not `useConfirm`;
-    an invalid bill has no field highlight; the lookup's "no payment" answer uses `notify.error`.
-  - Tests and housekeeping: `mulDivCeilWhole` repeats a count check and has no test for fractional input; the
-    posting-entries test pins only the domestic accommodation GL. (Done in plan 5: the `seed.ts` header, `caseKey`
-    is an enum, a listener error rolling the cancel back is tested.)
+- Calculation: one `signedCents` in `money.ts` (used by `calculate.ts`, `posting.ts`, `queries.ts`); the meal cap
+  compares cents, so an over-long total reaches `amount_too_large`; the basis says when the deduction is capped and
+  that fuel is rounded up to a whole kip; the per-item `amount_too_large` path is `members.<n>`; the payment texts
+  live in `payments/messages.ts` (no second English copy), and the web already translates field-error details by
+  code (`errors.*`); payment history tracks `calculatedAt`, so a recalculation that changes no figure still leaves a
+  row; `GET /payments/{id}` reads the payment once; a missing zone is 422 `payments.zone_missing`.
+- Posting lines: negative totals, incomplete GL entries, the REMARK spaces and net-zero exports were already fixed
+  in plan 5. Kept: the batch insert has no `writeHistory` row; a batch is written once and never edited, and the
+  `payments.exported` audit event plus the payment's `exported` history row record it.
+- Cancel and approval: the cancel listener uses `ctx()`; cancel from `calculated`, `in_approval` (request
+  withdrawn), `posted`, a void payment left alone, a withdrawn request voiding the payment, and the bills check on a
+  resubmission through `/approval/requests/{id}/resubmit` are tested.
+- Web: leader, advance holder and LAK/USD accounts on each member of the checking table; invalid bills are
+  highlighted; a lookup that finds nothing is an info toast. Kept: "posted" keeps its own modal, because
+  `useConfirm` takes no input and the CORE reference is typed there.
+- Tests: `mulAmount` and `mulDivCeilWhole` share one count check, tested with a fractional count; every payment GL
+  row of each zone kind is pinned (`travel-master.test.ts`).
 - The set-up command for the agreement, payment and settlement workflows is not built: the approval module creates workflows
   only through its HTTP routes, so both are created by hand ([`docs/deploy-testing.md`](docs/deploy-testing.md))
   until proposal C6.
