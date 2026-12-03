@@ -297,7 +297,25 @@ describe.skipIf(!dbTestsEnabled)('travel-master routes', () => {
     ])
     expect(await rows('clearing', 'overseas')).toEqual(['holding DR 2361800001', 'advance CR 1362220001'])
     expect(await rows('clearing', 'domestic')).toEqual([])
-    expect(await rows('payment', 'domestic')).toHaveLength(8)
+    // Every payment GL, not only domestic accommodation (Q3 accommodation, Q6 fuel, Q7 advance).
+    const payment = (components: [string, string][]) =>
+      components.flatMap(([component, gl]) => [`${component} DR ${gl}`, `${component} CR member`])
+    const domesticPayment = payment([
+      ['daily', '4408720001'],
+      ['accommodation', '4408730001'],
+      ['fuel', '4405100001'],
+      ['advance', '1362220001'],
+    ])
+    expect(await rows('payment', 'domestic')).toEqual(domesticPayment)
+    expect(await rows('payment', 'border')).toEqual(domesticPayment)
+    expect(await rows('payment', 'overseas')).toEqual(
+      payment([
+        ['daily', '4408720001'],
+        ['accommodation', '4408730001'],
+        ['personal', '4408600002'],
+        ['advance', '1362220001'],
+      ]),
+    )
     expect((await someone.get(url('/posting-entries?caseKey=refund&zoneKind=domestic'))).status).toBe(422)
   })
 

@@ -2,10 +2,13 @@ import { now, uuidv7 } from '@elvine-sk/platform-core'
 import { announceHistory, callProcedure, getContext, inTransaction, uuidArg } from '@elvine-sk/platform-db'
 import type { PaymentStatus } from './types.ts'
 
-/** History of a payment; `bills` and `totals` are one-line summaries (`eid:night=amount`, `CCY amount`). */
+/**
+ * History of a payment; `bills` and `totals` are one-line summaries (`eid:night=amount`, `CCY amount`).
+ * `calculatedAt` makes a recalculation that changes no figure still leave a row for the version it bumps.
+ */
 export const paymentHistory = {
   entityType: 'payment',
-  tracked: ['agreementId', 'branchCode', 'status', 'bills', 'totals'],
+  tracked: ['agreementId', 'branchCode', 'status', 'bills', 'totals', 'calculatedAt'],
 } as const
 
 export const PROCEDURE_ERRORS = {

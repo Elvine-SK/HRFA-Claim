@@ -5,8 +5,9 @@ import { daysInclusive } from '../../shared/dates.ts'
 import { appDb, type PaymentItemsTable, type PaymentsTable } from '../../shared/db.ts'
 import { formatDocNo, parseDocNo } from '../agreements/doc-no.ts'
 import { membersOf, type MemberRow } from '../agreements/queries.ts'
-import { fromCents, toCents, type Amount } from '../travel-master/money.ts'
+import { fromCents, signedCents, type Amount } from '../travel-master/money.ts'
 import { billedNights, calculate, CalcError } from './calculate.ts'
+import { paymentMessages } from './messages.ts'
 import { paymentHistory } from './procedures.ts'
 import { loadCalcInput, toCalcMember } from './rates.ts'
 import type { Component, PaymentStatus } from './types.ts'
@@ -94,13 +95,10 @@ export async function billsOf(paymentId: string): Promise<Bill[]> {
     .execute()
 }
 
-/** Cents of a stored amount, which may be negative (a meal deduction). */
-const signed = (a: Amount): bigint => (a.startsWith('-') ? -toCents(a.slice(1)) : toCents(a))
-
 /** Sum of the items per currency, e.g. `{ LAK: '1200000.00' }`. */
 export function totalsOf(items: { currency: string; amount: Amount }[]): Record<string, Amount> {
   const sums = new Map<string, bigint>()
-  for (const it of items) sums.set(it.currency, (sums.get(it.currency) ?? 0n) + signed(it.amount))
+  for (const it of items) sums.set(it.currency, (sums.get(it.currency) ?? 0n) + signedCents(it.amount))
   return Object.fromEntries([...sums].map(([ccy, cents]) => [ccy, fromCents(cents)]))
 }
 
@@ -111,19 +109,12 @@ const totalsLine = (items: { currency: string; amount: Amount }[]) =>
 
 const billsLine = (bills: Bill[]) => bills.map((b) => `${b.eid}:${b.night}=${b.amount}`).join(', ')
 
-/** English text of the calculation's errors; the module's `messages` hold both languages. */
-const CALC_MESSAGES: Record<string, string> = {
-  'payments.rate_missing': 'No rate for this member on the departure date',
-  'payments.same_day_rate_missing': 'No same-day rate on the departure date',
-  'payments.fuel_price_missing': 'No fuel price on the departure date',
-  'payments.fuel_not_overseas': 'Fuel is not paid on an overseas trip',
-  'payments.advance_band_missing': 'No advance band covers this trip',
-  'payments.amount_too_large': 'An amount has more than 13 whole digits',
-}
-
-/** A calculation error as a 422 with the member's field, e.g. `members.0.departureDate`. */
+/**
+ * A calculation error as a 422 with the member's field, e.g. `members.0.departureDate`. The error handler and the
+ * web translate the code; the English text here is the fallback.
+ */
 function calcFailure(err: CalcError): AppError {
-  const message = CALC_MESSAGES[err.code] ?? err.code
+  const message = paymentMessages.en[err.code as keyof typeof paymentMessages.en] ?? err.code
   return new AppError(err.code, message, {
     status: 422,
     details: [{ path: err.path, code: err.code, message }],
@@ -134,8 +125,8 @@ function calcFailure(err: CalcError): AppError {
  * Replaces the payment's items with a fresh calculation from its agreement, the rates and Finance's bills. A
  * calculation error is a 422 and, like any error, rolls back the caller's transaction.
  */
-export async function recalculate(paymentId: string): Promise<void> {
-  await inTransaction(async () => {
+export async function recalculate(paymentId: string): Promise<Date> {
+  return inTransaction(async () => {
     const payment = await appDb()
       .selectFrom('payments')
       .select('agreementId')
@@ -174,7 +165,9 @@ export async function recalculate(paymentId: string): Promise<void> {
           })),
         )
         .execute()
-    await appDb().updateTable('payments').set({ calculatedAt: now() }).where('id', '=', uuidBin(paymentId)).execute()
+    const calculatedAt = now()
+    await appDb().updateTable('payments').set({ calculatedAt }).where('id', '=', uuidBin(paymentId)).execute()
+    return calculatedAt
   })
 }
 
@@ -233,13 +226,13 @@ export async function recalculatePayment(id: string, version: number): Promise<v
     if (before.status !== 'calculated') throw notCalculated()
     const beforeItems = await itemsOf(id)
     const next = await updateVersioned('payments', id, version, {}, { softDelete: false })
-    await recalculate(id)
+    const calculatedAt = await recalculate(id)
     await writeHistory(paymentHistory, {
       entityId: id,
       version: next,
       action: 'update',
-      before: { totals: totalsLine(beforeItems) },
-      after: { totals: totalsLine(await itemsOf(id)) },
+      before: { totals: totalsLine(beforeItems), calculatedAt: toIso(before.calculatedAt) },
+      after: { totals: totalsLine(await itemsOf(id)), calculatedAt: toIso(calculatedAt) },
     })
   })
 }
@@ -272,12 +265,12 @@ export async function assertBillsComplete(id: string): Promise<void> {
     throw new AppError('payments.bills_missing', 'A night from day 8 has no bill', { status: 422, details: errors })
 }
 
-/** 422 `payments.nothing_to_pay` when the payment has no items (e.g. the host pays everything). */
 /** No item, or items that net to zero in every currency (a deduction as large as the allowance): nothing to pay. */
 export function nothingToPay(items: { currency: string; amount: Amount }[]): boolean {
-  return Object.values(totalsOf(items)).every((t) => toCents(t.replace(/^-/, '')) === 0n)
+  return Object.values(totalsOf(items)).every((t) => signedCents(t) === 0n)
 }
 
+/** 422 `payments.nothing_to_pay` when the payment has no items, or they net to zero (e.g. the host pays everything). */
 export async function assertSomethingToPay(id: string): Promise<void> {
   if (nothingToPay(await itemsOf(id)))
     throw new AppError('payments.nothing_to_pay', 'The payment has nothing to pay', { status: 422 })
@@ -319,13 +312,13 @@ export async function saveBills(id: string, version: number, bills: Bill[]): Pro
         .insertInto('paymentBills')
         .values(bills.map((b) => ({ paymentId: uuidBin(id), eid: b.eid, night: b.night, amount: b.amount })))
         .execute()
-    await recalculate(id)
+    const calculatedAt = await recalculate(id)
     await writeHistory(paymentHistory, {
       entityId: id,
       version: next,
       action: 'update',
-      before: { bills: billsLine(beforeBills), totals: totalsLine(beforeItems) },
-      after: { bills: billsLine(await billsOf(id)), totals: totalsLine(await itemsOf(id)) },
+      before: { bills: billsLine(beforeBills), totals: totalsLine(beforeItems), calculatedAt: toIso(before.calculatedAt) },
+      after: { bills: billsLine(await billsOf(id)), totals: totalsLine(await itemsOf(id)), calculatedAt: toIso(calculatedAt) },
     })
   })
 }
@@ -367,10 +360,10 @@ async function batchOf(paymentId: string) {
 
 /**
  * The checking table: the header, each member with their items, day-8 flags, totals per currency, the bills and,
- * once exported, the batch.
+ * once exported, the batch. Pass `known` when the caller has just read the payment, so it is not read again.
  */
-export async function loadPayment(id: string, lang: string) {
-  const row = await findPayment(id)
+export async function loadPayment(id: string, lang: string, known?: PaymentRow) {
+  const row = known ?? (await findPayment(id))
   if (!row) throw AppError.notFound()
   const [members, items, bills, batch] = await Promise.all([
     membersOf(row.agreementId),

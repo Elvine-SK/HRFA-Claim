@@ -163,8 +163,8 @@ export function paymentRoutes(api: ApiRouter, ctx: ModuleContext) {
     async (c) => {
       requireUser(c)
       const id = c.req.valid('param').id
-      await readable(ctx, c, id)
-      return c.json({ data: await loadPayment(id, lang(c)) }, 200)
+      const row = await readable(ctx, c, id)
+      return c.json({ data: await loadPayment(id, lang(c), row) }, 200)
     },
   )
 

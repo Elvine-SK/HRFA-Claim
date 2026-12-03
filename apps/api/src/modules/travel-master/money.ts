@@ -11,6 +11,18 @@ export function toCents(a: Amount): bigint {
   return BigInt(whole) * 100n + BigInt(frac.padEnd(2, '0'))
 }
 
+/**
+ * Cents of an amount that may be negative (a meal deduction) or longer than 13 whole digits, so a too-large sum
+ * still reaches its `amount_too_large` check instead of throwing here. Throws TypeError on anything else.
+ */
+export function signedCents(a: Amount): bigint {
+  if (typeof a !== 'string' || !/^-?\d+(\.\d{1,2})?$/.test(a)) throw new TypeError(`invalid amount: ${JSON.stringify(a)}`)
+  const neg = a.startsWith('-')
+  const [whole = '0', frac = ''] = (neg ? a.slice(1) : a).split('.')
+  const cents = BigInt(whole) * 100n + BigInt(frac.padEnd(2, '0'))
+  return neg ? -cents : cents
+}
+
 /** Format cents as an amount with always two decimals. */
 export function fromCents(c: bigint): Amount {
   const abs = c < 0n ? -c : c
@@ -30,9 +42,13 @@ export function addAmounts(...a: Amount[]): Amount {
   return fromCents(a.reduce((sum, x) => sum + toCents(x), 0n))
 }
 
+function assertCount(n: number): void {
+  if (!Number.isInteger(n) || n < 0) throw new TypeError(`count must be a non-negative integer: ${n}`)
+}
+
 /** Amount times a non-negative whole count. Throws TypeError when n is not a non-negative integer. */
 export function mulAmount(a: Amount, n: number): Amount {
-  if (!Number.isInteger(n) || n < 0) throw new TypeError(`count must be a non-negative integer: ${n}`)
+  assertCount(n)
   return fromCents(toCents(a) * BigInt(n))
 }
 
@@ -47,7 +63,7 @@ export function divCeilWhole(a: Amount, d: number): Amount {
 
 /** a × n ÷ d rounded up to a whole unit, e.g. km × price ÷ km per litre (fuel). n must be a non-negative integer, d positive. */
 export function mulDivCeilWhole(a: Amount, n: number, d: Amount): Amount {
-  if (!Number.isInteger(n) || n < 0) throw new TypeError(`count must be a non-negative integer: ${n}`)
+  assertCount(n)
   const divisor = toCents(d)
   if (divisor <= 0n) throw new TypeError(`divisor must be positive: ${d}`)
   const num = toCents(a) * BigInt(n)

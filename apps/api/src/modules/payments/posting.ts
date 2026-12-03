@@ -1,6 +1,6 @@
 import { AppError } from '@elvine-sk/platform-core'
 import type { Currency, PostingEntry } from '../travel-master/lookups.ts'
-import { fitsAmount, fromCents, toCents, type Amount } from '../travel-master/money.ts'
+import { fitsAmount, fromCents, signedCents, type Amount } from '../travel-master/money.ts'
 import type { PaymentItem } from './calculate.ts'
 import { POSTING_COMPONENT } from './types.ts'
 
@@ -27,13 +27,6 @@ export interface PostingMember {
 }
 
 const CURRENCIES: Currency[] = ['LAK', 'USD']
-
-/** Exact sum in cents; items may be negative (meal deduction), so no validating parser here. */
-function cents(a: Amount): bigint {
-  const neg = a.startsWith('-')
-  const c = toCents(neg ? a.slice(1) : a)
-  return neg ? -c : c
-}
 
 function tooLarge(total: bigint): AppError {
   return new AppError('payments.amount_too_large', 'An amount has more than 13 whole digits', {
@@ -91,7 +84,7 @@ export function buildPaymentLines(input: {
   const byComponent = new Map<string, bigint>() // component|ccy
   const byMember = new Map<string, bigint>() // component|ccy|eid
   for (const it of items) {
-    const c = cents(it.amount)
+    const c = signedCents(it.amount)
     const k = `${POSTING_COMPONENT[it.component]}|${it.currency}`
     byComponent.set(k, (byComponent.get(k) ?? 0n) + c)
     const mk = `${k}|${it.eid}`
@@ -189,7 +182,7 @@ export function paymentRemark(input: {
 export function unbalancedCurrencies(lines: UploadLine[]): Currency[] {
   return CURRENCIES.filter((ccy) => {
     let diff = 0n
-    for (const l of lines) if (l.ccy === ccy) diff += l.side === 'DR' ? cents(l.amount) : -cents(l.amount)
+    for (const l of lines) if (l.ccy === ccy) diff += l.side === 'DR' ? signedCents(l.amount) : -signedCents(l.amount)
     return diff !== 0n
   })
 }

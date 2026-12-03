@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addAmounts, compareAmounts, divCeilWhole, divRoundCents, fitsAmount, fromCents, mulAmount, mulDivCeilWhole, toCents } from '../src/modules/travel-master/money.ts'
+import { addAmounts, compareAmounts, divCeilWhole, divRoundCents, fitsAmount, fromCents, mulAmount, mulDivCeilWhole, signedCents, toCents } from '../src/modules/travel-master/money.ts'
 
 describe('money', () => {
   it('formats with two decimals', () => {
@@ -26,6 +26,15 @@ describe('money', () => {
     expect(mulDivCeilWhole('25000', 0, '7')).toBe('0.00')
     expect(() => mulDivCeilWhole('1', 1, '0')).toThrow(TypeError)
     expect(() => mulDivCeilWhole('1', -1, '7')).toThrow(TypeError)
+    expect(() => mulDivCeilWhole('1', 1.5, '7')).toThrow(TypeError)
+    expect(() => mulAmount('1', 1.5)).toThrow(TypeError)
+  })
+  it('reads signed and over-long amounts as cents', () => {
+    expect(signedCents('-68.5')).toBe(-6850n)
+    expect(signedCents('150000')).toBe(15000000n)
+    expect(signedCents('99999999999999.99')).toBe(9999999999999999n)
+    expect(() => signedCents('1.234')).toThrow(TypeError)
+    expect(() => signedCents('--1')).toThrow(TypeError)
   })
   it('guards 13 digits', () => {
     expect(fitsAmount('9999999999999.99')).toBe(true)

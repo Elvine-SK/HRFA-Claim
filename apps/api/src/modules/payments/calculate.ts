@@ -8,6 +8,7 @@ import {
   fromCents,
   mulAmount,
   mulDivCeilWhole,
+  signedCents,
   toCents,
   type Amount,
 } from '../travel-master/money.ts'
@@ -89,13 +90,6 @@ export function billedNights(a: Pick<CalcAgreement, 'formType' | 'policyOption'>
   return nights
 }
 
-/** Cents of a possibly negative amount; no 13-digit check, so a too-large result reaches the amount_too_large test. */
-const signedCents = (a: Amount): bigint => {
-  const [whole = '0', frac = ''] = a.replace(/^-/, '').split('.')
-  const cents = BigInt(whole) * 100n + BigInt(frac.padEnd(2, '0'))
-  return a.startsWith('-') ? -cents : cents
-}
-
 export function calculate(
   a: CalcAgreement,
   rates: Map<string, MemberRates | null>,
@@ -143,9 +137,11 @@ export function calculate(
           push('daily', r.currency, r.daily, days, dailyTotal, `daily ${basis}`)
           if (m.hostMeals > 0) {
             const perMeal = divCeilWhole(r.daily, 3)
-            let deduction = mulAmount(perMeal, m.hostMeals)
-            if (compareAmounts(deduction, dailyTotal) > 0) deduction = dailyTotal
-            push('meal_deduction', r.currency, perMeal, m.hostMeals, `-${deduction}`, '÷3 rounded up')
+            // Compared as cents: an over-long total must reach the amount_too_large check, not throw here.
+            const capped = signedCents(mulAmount(perMeal, m.hostMeals)) > signedCents(dailyTotal)
+            const deduction = capped ? dailyTotal : mulAmount(perMeal, m.hostMeals)
+            const basis = capped ? '÷3 rounded up, capped at the daily allowance' : '÷3 rounded up'
+            push('meal_deduction', r.currency, perMeal, m.hostMeals, `-${deduction}`, basis)
           }
         }
         if (!dropAccommodation) {
@@ -171,7 +167,9 @@ export function calculate(
       if (r.fuelPrice === null) throw new CalcError('payments.fuel_price_missing', path('privateCarKm'))
       // Count in litres (3 decimals, for reading only); the amount is worked out from the km, not the rounded litres.
       const litres = Math.round((km / Number(r.kmPerLitre)) * 1000) / 1000
-      push('fuel', 'LAK', r.fuelPrice, litres, mulDivCeilWhole(r.fuelPrice, km, r.kmPerLitre), `${km} km ÷ ${r.kmPerLitre} km per litre`)
+      // The amount is km × price ÷ km per litre rounded up to a whole kip, so it can differ from rate × litres.
+      const basis = `${km} km ÷ ${r.kmPerLitre} km per litre × price, rounded up to a whole kip`
+      push('fuel', 'LAK', r.fuelPrice, litres, mulDivCeilWhole(r.fuelPrice, km, r.kmPerLitre), basis)
     }
 
     if (a.hasAdvance && m.isAdvanceHolder) {
@@ -180,7 +178,7 @@ export function calculate(
     }
 
     for (const it of mine) {
-      if (!fitsAmount(it.amount.replace(/^-/, ''))) throw new CalcError('payments.amount_too_large', path('departureDate'))
+      if (!fitsAmount(it.amount.replace(/^-/, ''))) throw new CalcError('payments.amount_too_large', `members.${n}`)
     }
     items.push(...mine.sort((x, y) => COMPONENTS.indexOf(x.component) - COMPONENTS.indexOf(y.component)))
   })

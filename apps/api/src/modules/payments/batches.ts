@@ -9,10 +9,11 @@ import { appDb } from '../../shared/db.ts'
 import { branchRoleUsers } from '../agreements/approval.ts'
 import { findAgreement, membersOf, type MemberRow } from '../agreements/queries.ts'
 import { findProvince } from '../hrm/geography.ts'
-import { countryByIso2, postingEntries, zoneOf, type ZoneCode } from '../travel-master/lookups.ts'
+import { countryByIso2, postingEntries } from '../travel-master/lookups.ts'
 import type { PaymentItem } from './calculate.ts'
 import { buildPaymentLines, paymentRemark, type PostingMember, type UploadLine } from './posting.ts'
 import { transition } from './procedures.ts'
+import { paymentZone } from './rates.ts'
 import { assertSomethingToPay, findPayment, itemsOf, livePaymentOf, type PaymentRow } from './queries.ts'
 import type { BatchKind, Component } from './types.ts'
 import { xlsxWriter } from './xlsx.ts'
@@ -147,8 +148,7 @@ export async function agreementRemark(agreementId: string, members: MemberRow[])
 
 /** The upload lines of a payment, with GL accounts of `branch` (the Finance user's HRM branch). */
 async function paymentLines(row: PaymentRow, branch: string): Promise<UploadLine[]> {
-  if (!row.zoneCode) throw new Error(`agreement ${row.agreementId} has no zone`)
-  const zone = await zoneOf(row.zoneCode as ZoneCode)
+  const zone = await paymentZone(row.zoneCode)
   const members = await membersOf(row.agreementId)
   const [items, entries, remark] = await Promise.all([
     itemsOf(row.id),

@@ -221,7 +221,28 @@ describe('payment calculation', () => {
 
   it('an amount over 13 digits', () => {
     const a = agreement({ members: [member({ returnDate: '2030-11-03' })] })
-    expect(() => rows(a, { ...D, daily: '9999999999999.00' })).toThrow(expect.objectContaining({ code: 'payments.amount_too_large' }))
+    expect(() => rows(a, { ...D, daily: '9999999999999.00' })).toThrow(
+      expect.objectContaining({ code: 'payments.amount_too_large', path: 'members.0' }),
+    )
+  })
+
+  it('an over-long daily total with host meals reaches the 13-digit check', () => {
+    const a = agreement({ members: [member({ returnDate: '2030-11-03', hostMeals: 1 })] })
+    expect(() => rows(a, { ...D, daily: '9999999999999.00' })).toThrow(
+      expect.objectContaining({ code: 'payments.amount_too_large', path: 'members.0' }),
+    )
+  })
+
+  it('the basis says when the meal deduction is capped, and how fuel is rounded', () => {
+    const basis = (a: CalcAgreement, r: MemberRates, component: string) =>
+      calculate(a, new Map([['E1', r]]), null, new Map()).find((i) => i.component === component)?.basis
+    expect(basis(oversea({ members: [member({ hostMeals: 12 })] }), OA1, 'meal_deduction')).toBe(
+      '÷3 rounded up, capped at the daily allowance',
+    )
+    expect(basis(oversea({ members: [member({ hostMeals: 2 })] }), OA1, 'meal_deduction')).toBe('÷3 rounded up')
+    expect(basis(agreement({ members: [member({ privateCarKm: 100 })] }), D, 'fuel')).toBe(
+      '100 km ÷ 7 km per litre × price, rounded up to a whole kip',
+    )
   })
 
   it('a currency total over 13 digits', () => {

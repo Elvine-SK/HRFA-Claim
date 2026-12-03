@@ -52,6 +52,8 @@ watch(
   },
   { immediate: true },
 )
+// Bills that are not an amount, highlighted until the next save.
+const badBills = ref(new Set<string>())
 const flagsOf = (eid: string) => p.value?.flags.find((f) => f.eid === eid)?.billedNights ?? []
 const hasFlags = computed(() => (p.value?.flags ?? []).some((f) => f.billedNights.length))
 
@@ -72,15 +74,18 @@ async function onSaveBills() {
   if (!x) return
   form.clear()
   const list: { eid: string; night: number; amount: string }[] = []
+  const bad = new Set<string>()
   for (const f of x.flags)
     for (const night of f.billedNights) {
       const amount = (bills[billKey(f.eid, night)] ?? '').trim()
-      if (!isAmount(amount)) {
-        form.message.value = t('payments.bills.invalid')
-        return
-      }
+      if (!isAmount(amount)) bad.add(billKey(f.eid, night))
       list.push({ eid: f.eid, night, amount })
     }
+  badBills.value = bad
+  if (bad.size) {
+    form.message.value = t('payments.bills.invalid')
+    return
+  }
   await run(() => saveBills.mutateAsync({ id: x.id, version: x.version, bills: list }), t('payments.bills.saved'))
 }
 
@@ -197,6 +202,14 @@ async function onPosted() {
                 <span class="font-medium">{{ laoName(m) }}</span>
                 <span class="mono ms-2 text-sm text-[var(--ui-text-muted)]">{{ m.eid }}</span>
                 <UBadge v-if="m.rankCode" class="ms-2" color="neutral" variant="subtle">{{ m.rankCode }}</UBadge>
+                <UBadge v-if="m.isLeader" class="ms-2" color="primary" variant="subtle">{{ t('agreements.member.leader') }}</UBadge>
+                <UBadge v-if="m.isAdvanceHolder" class="ms-2" color="info" variant="subtle">{{
+                  t('agreements.member.holder')
+                }}</UBadge>
+                <p class="mono mt-1 text-xs text-[var(--ui-text-muted)]">
+                  {{ t('payments.member.accounts') }}: LAK {{ m.accountLak ?? t('payments.member.noAccount') }} · USD
+                  {{ m.accountUsd ?? t('payments.member.noAccount') }}
+                </p>
               </div>
               <div class="text-sm text-[var(--ui-text-muted)]">
                 {{ formatDayFirst(m.departureDate) }} – {{ formatDayFirst(m.returnDate) }} ·
@@ -237,7 +250,12 @@ async function onPosted() {
             <p class="mb-1 text-sm font-medium">{{ t('payments.bills.title') }}</p>
             <p class="mb-3 text-sm text-[var(--ui-text-muted)]">{{ t('payments.bills.hint') }}</p>
             <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              <UFormField v-for="night in flagsOf(m.eid)" :key="night" :label="t('payments.bills.night', { n: night })">
+              <UFormField
+                v-for="night in flagsOf(m.eid)"
+                :key="night"
+                :label="t('payments.bills.night', { n: night })"
+                :error="badBills.has(billKey(m.eid, night))"
+              >
                 <UInput
                   v-model="bills[billKey(m.eid, night)]"
                   class="w-full"

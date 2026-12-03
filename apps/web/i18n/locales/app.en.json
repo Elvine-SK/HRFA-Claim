@@ -404,7 +404,8 @@
       "calculate": "Calculate payment",
       "readyTitle": "{ref} is approved and has no payment yet",
       "readyText": "Calculate its payment to open the checking table.",
-      "noPayment": "{ref} has no payment, and only an approved agreement can be calculated by Finance"
+      "noPayment": "{ref} has no payment, and only an approved agreement can be calculated by Finance",
+      "notFound": "No agreement you can see has the number {number}"
     },
     "status": {
       "calculated": "Calculated",
@@ -434,7 +435,9 @@
     "member": {
       "days": "{n} day | {n} days",
       "nights": "{n} night | {n} nights",
-      "flag": "Nights from day 8: {nights}"
+      "flag": "Nights from day 8: {nights}",
+      "accounts": "Accounts",
+      "noAccount": "none"
     },
     "item": {
       "component": "Component",
@@ -532,6 +535,9 @@
     "payments_fuel_not_overseas": "Fuel is not paid on an overseas trip",
     "payments_advance_band_missing": "No advance band covers this trip",
     "payments_amount_too_large": "An amount has more than 13 whole digits",
+    "payments_zone_missing": "The zone of this agreement is not in the master data",
+    "posting_entry_invalid": "A GL posting entry has no account, SEQ or name: complete it in the master data",
+    "posting_amount_negative": "A posting total is below zero",
     "posting_entry_missing": "The posting entries of a component are missing, duplicated or on the same side",
     "posting_account_missing": "A member has no account in the currency to be paid",
     "payments_bills_missing": "A night from day 8 has no bill; enter 0 if there is none",

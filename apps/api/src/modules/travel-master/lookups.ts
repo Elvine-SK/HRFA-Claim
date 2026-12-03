@@ -33,6 +33,18 @@ export async function zoneOf(
   return row
 }
 
+/** The zone, or `null` when the master data has no such code. */
+export async function findZone(
+  code: string,
+): Promise<{ code: ZoneCode; kind: ZoneKind; currency: Currency; nameLo: string; nameEn: string } | null> {
+  const row = await currentDb()
+    .selectFrom('travelZones')
+    .select(['code', 'kind', 'currency', 'nameLo', 'nameEn'])
+    .where('code', '=', code as ZoneCode)
+    .executeTakeFirst()
+  return row ?? null
+}
+
 export async function countryByIso2(
   iso2: string,
 ): Promise<{ iso2: string; nameLo: string; nameEn: string; zoneCode: ZoneCode } | null> {

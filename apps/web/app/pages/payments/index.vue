@@ -54,7 +54,9 @@ async function find() {
     if (agreement.status === 'approved' && canCalculate.value) pending.value = agreement
     else notify.info(t('payments.list.noPayment', { ref: agreement.ref }))
   } catch (error) {
-    notify.error(error)
+    // Nothing found is an answer, not a failure.
+    if (isApiError(error) && error.status === 404) notify.info(t('payments.list.notFound', { number: number.value.trim() }))
+    else notify.error(error)
   }
 }
 async function calculate() {

@@ -3,9 +3,9 @@ import { daysInclusive } from '../../shared/dates.ts'
 import { findAgreement, membersOf, type MemberRow } from '../agreements/queries.ts'
 import {
   advanceOn,
+  findZone,
   flatRateOn,
   rateOn,
-  zoneOf,
   type Currency,
   type RankCode,
   type ZoneCode,
@@ -22,6 +22,19 @@ export const toCalcMember = (m: MemberRow): CalcMember => ({
   privateCarKm: m.privateCarKm,
   isAdvanceHolder: m.isAdvanceHolder,
 })
+
+/**
+ * The zone of an agreement for paying it: 422 `payments.zone_missing` when the agreement has none or the master data
+ * no longer has its code, instead of a 500.
+ */
+export async function paymentZone(zoneCode: string | null) {
+  const zone = zoneCode ? await findZone(zoneCode) : null
+  if (!zone)
+    throw new AppError('payments.zone_missing', 'The zone of this agreement is not in the master data', {
+      status: 422,
+    })
+  return zone
+}
 
 /**
  * The rates of a member on their departure date: the zone's row for their rank plus the flat rates. `null` when
@@ -58,10 +71,8 @@ export async function loadCalcInput(agreementId: string): Promise<{
 }> {
   const row = await findAgreement(agreementId)
   if (!row) throw AppError.notFound()
-  // Set on submission; an approved agreement always has one.
-  if (!row.zoneCode) throw new Error(`agreement ${agreementId} has no zone`)
+  const zone = await paymentZone(row.zoneCode)
   const members = await membersOf(agreementId)
-  const zone = await zoneOf(row.zoneCode as ZoneCode)
   const rates = new Map<string, MemberRates | null>()
   for (const m of members) rates.set(m.eid, await memberRates(zone.code, m))
   let advance = null
