@@ -2,7 +2,7 @@
 
 Travel payment app for BCEL on nelvine-platform. Working name "HRFA-Claim" (given 2026-11-18, not official yet; ຂ9).
 Code, package and database names stay `hr-fam` / `hr_fam`.
-**Plans 1–6 are built** (local git only): plan 1 the app scaffold, the HRM read layer and sign-in from HRM;
+**Plans 1–6 are built** (on `main`): plan 1 the app scaffold, the HRM read layer and sign-in from HRM;
 plan 2 the master data and the PM2 bundle; plan 3 the agreements (forms 1–4, REF, Doc.no, approval, cancel);
 plan 4 the payments (calculation, checking table, approval, posting batch and upload file); plan 5 the advance
 settlement (forms 5–6, approval chain, settlement and clearing files); plan 6 the dashboard, settlement reminders,
@@ -436,7 +436,8 @@ Plan 7 is next, once the transit form's layout is supplied. Write each plan when
   `TRUSTED_PROXIES` behind a reverse proxy.
 - `hrm_employee_account_currency`: the app uses the current shape from `personnel_account_FROM_HRM_V3.sql`, not
   the older draft in the dump. Check on testing (ຂ2). `hrm_unit` is joined on (branch, unit).
-- Git: local only, no remote, no push. `docs-and-facts-of-project/` and its zip are git-ignored.
+- Git: remote `origin` is github.com/Elvine-SK/HRFA-Claim; commit locally, push only when asked.
+  `docs-and-facts-of-project/` and its zip (bank documents) are git-ignored, never committed.
 
 ## Deferred minors (from the reviews)
 
